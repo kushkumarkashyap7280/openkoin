@@ -181,8 +181,8 @@ class HomeWeeklyStrip extends StatelessWidget {
           if (startedThisWeek) ...[
             Text(
               startedToday
-                  ? 'Started today (${startFloor.day} ${_months[startFloor.month - 1]}) — earlier days are ignored.'
-                  : 'Tracking started ${startFloor.day} ${_months[startFloor.month - 1]}.',
+                  ? 'Started today (${startFloor.day} ${_months[startFloor.month - 1]})'
+                  : 'Started ${startFloor.day} ${_months[startFloor.month - 1]}',
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
@@ -234,6 +234,7 @@ class _LegendDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.koinTheme;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -245,10 +246,10 @@ class _LegendDot extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 10.5,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF5F6675),
+            color: t.textMuted,
           ),
         ),
       ],

@@ -12,6 +12,7 @@ import '../../domain/daily_habits.dart';
 import '../../domain/daily_home_calculator.dart';
 import '../../domain/ledger_calculator.dart';
 import '../../shared/widgets/glass_widgets.dart';
+import '../../shared/widgets/koin_toast.dart';
 import '../transactions/quick_add_sheet.dart';
 import '../transactions/transaction_detail_screen.dart';
 import 'home_daily_hero_card.dart';
@@ -47,17 +48,12 @@ class HomeScreen extends ConsumerWidget {
       note: note,
     );
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('Added $label (${formatMoney(amount, symbol)})'),
-          action: SnackBarAction(
-            label: 'Undo',
-            onPressed: () => db.deleteTransaction(newId),
-          ),
-        ),
-      );
+    showKoinToast(
+      context,
+      'Added $label (${formatMoney(amount, symbol)})',
+      actionLabel: 'Undo',
+      onAction: () => db.deleteTransaction(newId),
+    );
   }
 
   @override
@@ -341,7 +337,7 @@ class HomeScreen extends ConsumerWidget {
     return showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      backgroundColor: const Color(0xFFFAFBFD),
+      backgroundColor: t.sheetBackground,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -436,7 +432,7 @@ class HomeScreen extends ConsumerWidget {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFFFAFBFD),
+      backgroundColor: t.sheetBackground,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -647,7 +643,7 @@ class _QuickRepeatStrip extends StatelessWidget {
               return Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: ActionChip(
-                  backgroundColor: Colors.white,
+                  backgroundColor: t.glassStrong,
                   side: BorderSide(color: t.glassBorder),
                   shape: const StadiumBorder(),
                   avatar: Icon(

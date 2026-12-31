@@ -99,14 +99,14 @@ class GlassCard extends StatelessWidget {
                   Colors.white.withValues(alpha: strong ? 0.66 : 0.48),
                 ]
               : [
-                  Colors.white.withValues(alpha: strong ? 0.18 : 0.11),
-                  Colors.white.withValues(alpha: strong ? 0.08 : 0.04),
+                  Colors.white.withValues(alpha: strong ? 0.11 : 0.075),
+                  Colors.white.withValues(alpha: strong ? 0.05 : 0.025),
                 ],
         );
 
     final borderColor = isLight
         ? Colors.white.withValues(alpha: 0.92)
-        : Colors.white.withValues(alpha: strong ? 0.26 : 0.17);
+        : Colors.white.withValues(alpha: strong ? 0.20 : 0.13);
 
     final card = DecoratedBox(
       decoration: BoxDecoration(

@@ -7,7 +7,7 @@ import '../../domain/app_lock_service.dart';
 Future<String?> showSetAppLockPasswordDialog(
   BuildContext context, {
   String title = 'Set App Password',
-  String subtitle = 'Use at least 4 characters (PIN or regular password).',
+  String subtitle = 'At least 4 characters.',
   String confirmLabel = 'Save Password',
 }) {
   return showDialog<String>(
@@ -66,7 +66,7 @@ class _SetPasswordDialogState extends State<_SetPasswordDialog> {
   Widget build(BuildContext context) {
     final t = context.koinTheme;
     return AlertDialog(
-      backgroundColor: Colors.white,
+      backgroundColor: t.sheetBackground,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       title: Text(
         widget.title,
@@ -98,7 +98,7 @@ class _SetPasswordDialogState extends State<_SetPasswordDialog> {
               decoration: InputDecoration(
                 labelText: 'New password',
                 filled: true,
-                fillColor: const Color(0xFFF3F4F8),
+                fillColor: t.surfaceSubtle,
                 suffixIcon: IconButton(
                   onPressed: () =>
                       setState(() => _obscurePassword = !_obscurePassword),
@@ -127,7 +127,7 @@ class _SetPasswordDialogState extends State<_SetPasswordDialog> {
               decoration: InputDecoration(
                 labelText: 'Confirm password',
                 filled: true,
-                fillColor: const Color(0xFFF3F4F8),
+                fillColor: t.surfaceSubtle,
                 suffixIcon: IconButton(
                   onPressed: () =>
                       setState(() => _obscureConfirm = !_obscureConfirm),
@@ -243,7 +243,7 @@ class _VerifyPasswordDialogState extends State<_VerifyPasswordDialog> {
   Widget build(BuildContext context) {
     final t = context.koinTheme;
     return AlertDialog(
-      backgroundColor: Colors.white,
+      backgroundColor: t.sheetBackground,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       title: Text(
         widget.title,
@@ -276,7 +276,7 @@ class _VerifyPasswordDialogState extends State<_VerifyPasswordDialog> {
               decoration: InputDecoration(
                 labelText: 'Current password',
                 filled: true,
-                fillColor: const Color(0xFFF3F4F8),
+                fillColor: t.surfaceSubtle,
                 suffixIcon: IconButton(
                   onPressed: () => setState(() => _obscure = !_obscure),
                   icon: Icon(

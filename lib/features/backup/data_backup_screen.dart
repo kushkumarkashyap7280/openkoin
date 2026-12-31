@@ -88,12 +88,10 @@ class _DataPill extends StatelessWidget {
           duration: const Duration(milliseconds: 180),
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: active ? t.inkStrong : Colors.white,
+            color: active ? t.inkStrong : t.glassStrong,
             borderRadius: BorderRadius.circular(999),
             border: Border.all(
-              color: active
-                  ? t.inkStrong
-                  : const Color(0xFF0F172A).withValues(alpha: 0.10),
+              color: active ? t.inkStrong : t.glassBorder,
             ),
             boxShadow: active
                 ? [

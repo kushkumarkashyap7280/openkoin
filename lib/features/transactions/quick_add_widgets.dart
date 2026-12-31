@@ -73,9 +73,11 @@ class QuickAddAmountHero extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 16, 14, 14),
       decoration: BoxDecoration(
-        color: isIncome
-            ? t.pastelMint.withValues(alpha: 0.55)
-            : const Color(0xFFFFE4E6).withValues(alpha: 0.72),
+        color: t.isDark
+            ? (isIncome ? t.pastelMint : const Color(0xFFF497A6))
+            : (isIncome
+                ? t.pastelMint.withValues(alpha: 0.55)
+                : const Color(0xFFFFE4E6).withValues(alpha: 0.72)),
         borderRadius: BorderRadius.circular(26),
       ),
       child: Column(
@@ -106,13 +108,18 @@ class QuickAddAmountHero extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.calendar_today_rounded, size: 13),
+                      Icon(
+                        Icons.calendar_today_rounded,
+                        size: 13,
+                        color: t.onHero,
+                      ),
                       const SizedBox(width: 5),
                       Text(
                         dateLabel,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
+                          color: t.onHero,
                         ),
                       ),
                     ],
@@ -196,9 +203,10 @@ class QuickAddAmountHero extends StatelessWidget {
                   ),
                   child: Text(
                     '+$quickVal',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w800,
+                      color: t.onHero,
                     ),
                   ),
                 ),
@@ -243,7 +251,7 @@ class QuickAddPaymentModes extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(999),
-              color: active ? t.inkStrong : Colors.white,
+              color: active ? t.inkStrong : t.glassStrong,
               border: Border.all(
                 color: active ? Colors.transparent : t.glassBorder,
               ),
@@ -308,7 +316,7 @@ class QuickAddPillWrap<T> extends StatelessWidget {
             ),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(999),
-              color: selected ? t.inkStrong : Colors.white,
+              color: selected ? t.inkStrong : t.glassStrong,
               border: Border.all(
                 color: selected ? Colors.transparent : t.glassBorder,
               ),
@@ -362,7 +370,7 @@ class _TypePill extends StatelessWidget {
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: selected ? activeColor : Colors.white,
+          color: selected ? activeColor : t.glassStrong,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
             color: selected ? Colors.transparent : t.glassBorder,

@@ -51,7 +51,7 @@ class TransactionDetailScreen extends ConsumerWidget {
     final amountColor = isIncome ? t.positive : t.negative;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFD),
+      backgroundColor: t.sheetBackground,
       body: SafeArea(
         child: Column(
           children: [
@@ -66,20 +66,25 @@ class TransactionDetailScreen extends ConsumerWidget {
                       height: 44,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.white,
-                        border: Border.all(
-                          color: const Color(0xFF0F172A).withValues(alpha: 0.12),
-                        ),
+                        color: t.glassStrong,
+                        border: Border.all(color: t.glassBorder),
                       ),
-                      child: const Icon(Icons.arrow_back_rounded, size: 22),
+                      child: Icon(
+                        Icons.arrow_back_rounded,
+                        size: 22,
+                        color: t.textPrimary,
+                      ),
                     ),
                   ),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Entry Details',
                       textAlign: TextAlign.center,
-                      style:
-                          TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
+                      style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                        color: t.textPrimary,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 44),
@@ -131,7 +136,9 @@ class TransactionDetailScreen extends ConsumerWidget {
                                 vertical: 6,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.65),
+                                color: t.isDark
+                                    ? const Color(0xD90B0E14)
+                                    : Colors.white.withValues(alpha: 0.72),
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(
@@ -174,11 +181,9 @@ class TransactionDetailScreen extends ConsumerWidget {
                   Container(
                     padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: t.glassStrong,
                       borderRadius: BorderRadius.circular(26),
-                      border: Border.all(
-                        color: const Color(0xFF0F172A).withValues(alpha: 0.08),
-                      ),
+                      border: Border.all(color: t.glassBorder),
                     ),
                     child: Column(
                       children: [
@@ -195,11 +200,12 @@ class TransactionDetailScreen extends ConsumerWidget {
                   ),
                   if (attachments.isNotEmpty) ...[
                     const SizedBox(height: 16),
-                    const Text(
+                    Text(
                       'Receipts',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
+                        color: t.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -214,12 +220,9 @@ class TransactionDetailScreen extends ConsumerWidget {
                           padding: const EdgeInsets.all(14),
                           margin: const EdgeInsets.only(bottom: 8),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: t.glassStrong,
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: const Color(0xFF0F172A)
-                                  .withValues(alpha: 0.08),
-                            ),
+                            border: Border.all(color: t.glassBorder),
                           ),
                           child: Row(
                             children: [
@@ -235,13 +238,18 @@ class TransactionDetailScreen extends ConsumerWidget {
                                   a.fileName,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w600,
+                                    color: t.textPrimary,
                                   ),
                                 ),
                               ),
-                              const Icon(Icons.open_in_new_rounded, size: 18),
+                              Icon(
+                                Icons.open_in_new_rounded,
+                                size: 18,
+                                color: t.textMuted,
+                              ),
                             ],
                           ),
                         ),
@@ -254,11 +262,9 @@ class TransactionDetailScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: t.sheetBackground,
                 border: Border(
-                  top: BorderSide(
-                    color: const Color(0xFF0F172A).withValues(alpha: 0.08),
-                  ),
+                  top: BorderSide(color: t.glassBorder),
                 ),
               ),
               child: Row(
@@ -276,8 +282,7 @@ class TransactionDetailScreen extends ConsumerWidget {
                         final confirmed = await showConfirmDialog(
                           context,
                           title: 'Delete Entry?',
-                          message:
-                              'Are you sure you want to delete ${formatMoney(tx.amount, symbol)}?',
+                          message: 'Delete ${formatMoney(tx.amount, symbol)}?',
                         );
                         if (!confirmed) return;
                         final db = ref.read(appDatabaseProvider);

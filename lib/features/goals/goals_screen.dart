@@ -59,7 +59,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
                 decoration: InputDecoration(
                   labelText: 'Goal Name (e.g. Phone, Bike, Trip)',
                   filled: true,
-                  fillColor: Colors.white,
+                  fillColor: t.glassStrong,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(18),
                   ),
@@ -73,7 +73,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
                 decoration: InputDecoration(
                   labelText: 'Target Amount',
                   filled: true,
-                  fillColor: Colors.white,
+                  fillColor: t.glassStrong,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(18),
                   ),
@@ -162,7 +162,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
                   labelText: 'Or type any amount',
                   prefixText: '$symbol ',
                   filled: true,
-                  fillColor: Colors.white,
+                  fillColor: t.glassStrong,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(18),
                   ),
@@ -271,12 +271,12 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
                       decoration: BoxDecoration(
                         color: _statusFilter == opt
                             ? t.inkStrong
-                            : Colors.white,
+                            : t.glassStrong,
                         borderRadius: BorderRadius.circular(999),
                         border: Border.all(
                           color: _statusFilter == opt
                               ? t.inkStrong
-                              : const Color(0xFF0F172A).withValues(alpha: 0.10),
+                              : t.glassBorder,
                         ),
                       ),
                       child: Text(
@@ -300,7 +300,7 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
             borderRadius: 26,
             padding: const EdgeInsets.all(24),
             child: Text(
-              'Save for a phone, bike, trip, or emergency fund separately from daily spending.',
+              'Set a goal and save slowly.',
               style: TextStyle(fontSize: 13, color: t.textMuted),
               textAlign: TextAlign.center,
             ),

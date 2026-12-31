@@ -20,8 +20,10 @@ class CurvyTrapeziumDock extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.koinTheme;
     final bottomInset = MediaQuery.paddingOf(context).bottom;
-    final borderColor = const Color(0xFF0F172A).withValues(alpha: 0.14);
-    final shadowColor = const Color(0xFF0F172A).withValues(alpha: 0.08);
+    final borderColor = t.isDark
+        ? Colors.white.withValues(alpha: 0.12)
+        : const Color(0xFF0F172A).withValues(alpha: 0.14);
+    final shadowColor = Colors.black.withValues(alpha: t.isDark ? 0.35 : 0.08);
     final isPlanActive = location == '/plan' ||
         location == '/budgets' ||
         location == '/goals' ||
@@ -35,7 +37,7 @@ class CurvyTrapeziumDock extends StatelessWidget {
           painter: _CurvyTrapeziumBorderPainter(
             borderColor: borderColor,
             shadowColor: shadowColor,
-            fillColor: Colors.white.withValues(alpha: 0.94),
+            fillColor: t.dockBackground,
           ),
           child: ClipPath(
             clipper: _CurvyTrapeziumClipper(),
@@ -89,10 +91,13 @@ class CurvyTrapeziumDock extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: t.inkStrong,
-                border: Border.all(color: Colors.white, width: 3),
+                border: Border.all(
+                  color: t.isDark ? const Color(0xFF131924) : Colors.white,
+                  width: 3,
+                ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.22),
+                    color: Colors.black.withValues(alpha: t.isDark ? 0.42 : 0.22),
                     blurRadius: 16,
                     offset: const Offset(0, 6),
                   ),

@@ -148,8 +148,8 @@ void main() {
     final bio = _FakeBiometricService(available: true, authResult: true);
     await _pumpApp(tester, db: db, bio: bio);
 
-    // Open drawer -> tap Settings
-    await tester.tap(find.byIcon(Icons.menu_rounded));
+    // Open drawer via bottom More tab -> tap Settings
+    await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
     final drawerItem = find.text('Settings');
     await tester.ensureVisible(drawerItem);
@@ -157,6 +157,8 @@ void main() {
     await tester.tap(drawerItem);
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const Key('settings_row_security')));
+    await tester.pumpAndSettle();
     expect(find.text('Security & App Lock'), findsOneWidget);
 
     // Turn ON App Lock
@@ -207,6 +209,11 @@ void main() {
     expect(settings.appLockTimeoutSeconds, 60);
 
     // Change Password
+    await Scrollable.ensureVisible(
+      tester.element(find.byKey(const Key('app_lock_change_password_button'))),
+      alignment: 0.4,
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('app_lock_change_password_button')));
     await tester.pumpAndSettle();
     await tester.enterText(
@@ -232,12 +239,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('OpenKoin is locked'), findsOneWidget);
 
-    // Unlock with new password -> returns to Settings
+    // Unlock with new password -> returns to clean Settings hub
     await tester.enterText(
       find.byKey(const Key('app_lock_password_input')),
       'newPass1',
     );
     await tester.tap(find.byKey(const Key('app_lock_unlock_button')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('settings_row_security')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('settings_row_security')));
     await tester.pumpAndSettle();
     expect(find.text('Security & App Lock'), findsOneWidget);
 

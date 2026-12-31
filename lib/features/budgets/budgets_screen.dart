@@ -83,7 +83,7 @@ class BudgetsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Add your own categories (like Food, Fuel, or Rent), or tap Auto-Split above for a quick starter plan.',
+                  'Add a category or tap Auto-Split.',
                   style: TextStyle(fontSize: 13, color: t.textMuted),
                   textAlign: TextAlign.center,
                 ),

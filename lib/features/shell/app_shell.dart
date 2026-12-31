@@ -27,6 +27,49 @@ class AppShell extends ConsumerStatefulWidget {
 
 class _AppShellState extends ConsumerState<AppShell> {
   final _scaffoldKey = GlobalKey<ScaffoldState>();
+  final List<String> _history = <String>[];
+  bool _goingBack = false;
+
+  @override
+  void didUpdateWidget(covariant AppShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.location == widget.location) return;
+    if (_goingBack) {
+      _goingBack = false;
+      return;
+    }
+    if (widget.location == '/') {
+      _history.clear();
+      return;
+    }
+    final existingIndex = _history.indexOf(widget.location);
+    if (existingIndex != -1) {
+      // Collapse loops such as /settings -> /updates -> /settings.
+      _history.removeRange(existingIndex, _history.length);
+      return;
+    }
+    if (_history.isEmpty || _history.last != oldWidget.location) {
+      _history.add(oldWidget.location);
+    }
+  }
+
+  void _handleSystemBack() {
+    final scaffold = _scaffoldKey.currentState;
+    if (scaffold != null && scaffold.isEndDrawerOpen) {
+      scaffold.closeEndDrawer();
+      return;
+    }
+    if (_history.isNotEmpty) {
+      final previous = _history.removeLast();
+      _goingBack = true;
+      context.go(previous);
+      return;
+    }
+    if (widget.location != '/') {
+      _goingBack = true;
+      context.go('/');
+    }
+  }
 
   String _titleForLocation(String location) {
     switch (location) {
@@ -34,23 +77,23 @@ class _AppShellState extends ConsumerState<AppShell> {
       case '/budgets':
       case '/goals':
       case '/bills':
-        return 'My Plan';
+        return 'Plan';
       case '/people':
-        return 'People Ledger';
+        return 'People';
       case '/transactions':
-        return 'All Transactions';
+        return 'Transactions';
       case '/stats':
-        return 'Spending Insights';
+        return 'Summary';
       case '/vault':
-        return 'Receipt Vault';
+        return 'Receipts';
       case '/data':
       case '/excel':
       case '/backup':
-        return 'Data & Backup';
+        return 'Backup';
       case '/updates':
-        return 'App Updates';
+        return 'Updates';
       case '/settings':
-        return 'Preferences';
+        return 'Settings';
       default:
         return 'OpenKoin';
     }
@@ -59,28 +102,28 @@ class _AppShellState extends ConsumerState<AppShell> {
   String _subtitleForLocation(String location) {
     switch (location) {
       case '/':
-        return '100% Offline • Personal Vault';
+        return 'Money book';
       case '/plan':
       case '/budgets':
       case '/goals':
       case '/bills':
-        return 'Budgets, goals & fixed bills';
+        return 'Limits, goals & bills';
       case '/people':
-        return 'Track who owes whom';
+        return 'Money given & taken';
       case '/transactions':
-        return 'Full history, search & filters';
+        return 'Past entries';
       case '/stats':
-        return 'Charts & spending summary';
+        return 'Where money goes';
       case '/vault':
-        return 'Private receipts & PDFs';
+        return 'Saved bills & PDFs';
       case '/data':
       case '/excel':
       case '/backup':
-        return 'Backups (.zip) & Excel (.xlsx)';
+        return 'Zip backup & Excel';
       case '/updates':
-        return 'Optional APK updates';
+        return 'App version';
       default:
-        return 'App lock, budget & currency';
+        return 'Theme, lock & budget';
     }
   }
 
@@ -124,21 +167,29 @@ class _AppShellState extends ConsumerState<AppShell> {
         allTransactions: allTx,
         now: DateTime.now(),
         trackingStartDate: settings.trackingStartDate,
+        themeMode: t.palette.name,
       );
       HomeWidgetSync.sync(payload);
     }
 
-    const overlayStyle = SystemUiOverlayStyle(
+    final overlayStyle = SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
-      statusBarBrightness: Brightness.light,
-      systemNavigationBarColor: Colors.white,
-      systemNavigationBarIconBrightness: Brightness.dark,
+      statusBarIconBrightness: t.isDark ? Brightness.light : Brightness.dark,
+      statusBarBrightness: t.isDark ? Brightness.dark : Brightness.light,
+      systemNavigationBarColor: t.isDark ? const Color(0xFF131924) : Colors.white,
+      systemNavigationBarIconBrightness:
+          t.isDark ? Brightness.light : Brightness.dark,
     );
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: overlayStyle,
-      child: Scaffold(
+    return PopScope(
+      canPop: isHome,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        _handleSystemBack();
+      },
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: overlayStyle,
+        child: Scaffold(
         key: _scaffoldKey,
         backgroundColor: Colors.transparent,
         endDrawer: OpenKoinDrawer(
@@ -205,24 +256,6 @@ class _AppShellState extends ConsumerState<AppShell> {
                               ],
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          GestureDetector(
-                            onTap: () =>
-                                _scaffoldKey.currentState?.openEndDrawer(),
-                            child: Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: Colors.white,
-                                border: Border.all(
-                                  color: const Color(0xFF0F172A)
-                                      .withValues(alpha: 0.12),
-                                ),
-                              ),
-                              child: const Icon(Icons.menu_rounded, size: 22),
-                            ),
-                          ),
                         ],
                       ),
                     ),
@@ -245,6 +278,7 @@ class _AppShellState extends ConsumerState<AppShell> {
           ),
         ),
       ),
+    ),
     );
   }
 }

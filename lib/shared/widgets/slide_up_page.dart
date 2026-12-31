@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/openkoin_theme.dart';
 
-/// Smooth bottom-to-top full-screen route (replaces cramped floating modals).
+/// Calm theme-aware full-screen scaffold for slide-up Add/Edit forms.
 Future<T?> pushSlideUpPage<T>(BuildContext context, Widget page) {
   return Navigator.of(context, rootNavigator: true).push<T>(
     PageRouteBuilder<T>(
@@ -42,8 +43,9 @@ class SlideUpFormScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.koinTheme;
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFD),
+      backgroundColor: t.sheetBackground,
       body: SafeArea(
         child: Column(
           children: [
@@ -58,15 +60,13 @@ class SlideUpFormScaffold extends StatelessWidget {
                       height: 44,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.white,
-                        border: Border.all(
-                          color: const Color(0xFF0F172A).withValues(alpha: 0.12),
-                        ),
+                        color: t.glassStrong,
+                        border: Border.all(color: t.glassBorder),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.close_rounded,
                         size: 22,
-                        color: Color(0xFF0F1115),
+                        color: t.textPrimary,
                       ),
                     ),
                   ),
@@ -77,19 +77,19 @@ class SlideUpFormScaffold extends StatelessWidget {
                       children: [
                         Text(
                           title,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF0F1115),
+                            color: t.textPrimary,
                             letterSpacing: -0.4,
                           ),
                         ),
                         if (subtitle != null)
                           Text(
                             subtitle!,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: Color(0xFF5F6675),
+                              color: t.textMuted,
                             ),
                           ),
                       ],
@@ -108,11 +108,9 @@ class SlideUpFormScaffold extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: t.glassStrong,
                   border: Border(
-                    top: BorderSide(
-                      color: const Color(0xFF0F172A).withValues(alpha: 0.08),
-                    ),
+                    top: BorderSide(color: t.glassBorder),
                   ),
                 ),
                 child: bottomBar,

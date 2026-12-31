@@ -178,7 +178,7 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
           const SizedBox(height: 12),
           Container(
             decoration: BoxDecoration(
-              color: const Color(0xFFF0F1F5),
+              color: t.surfaceSubtle,
               borderRadius: BorderRadius.circular(999),
             ),
             child: TextField(
@@ -244,7 +244,7 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
             borderRadius: 26,
             padding: const EdgeInsets.all(24),
             child: Text(
-              'No contacts added yet. Tap Add to pick from phone contacts or type a name.',
+              'No people yet. Tap Add.',
               style: TextStyle(fontSize: 13, color: t.textMuted),
               textAlign: TextAlign.center,
             ),
@@ -311,7 +311,7 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
               Clipboard.setData(ClipboardData(text: msg));
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text('Reminder copied — paste in WhatsApp/SMS'),
+                  content: Text('Reminder copied'),
                 ),
               );
             },
@@ -343,12 +343,10 @@ class _PeopleFilterPill extends StatelessWidget {
         duration: const Duration(milliseconds: 160),
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? t.inkStrong : Colors.white,
+          color: selected ? t.inkStrong : t.glassStrong,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: selected
-                ? t.inkStrong
-                : const Color(0xFF0F172A).withValues(alpha: 0.10),
+            color: selected ? t.inkStrong : t.glassBorder,
           ),
         ),
         child: Text(

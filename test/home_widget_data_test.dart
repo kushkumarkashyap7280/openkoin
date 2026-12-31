@@ -123,9 +123,83 @@ void main() {
       ],
       now: DateTime(2026, 12, 22),
       trackingStartDate: DateTime(2026, 12, 22),
+      themeMode: 'light',
     );
     expect(midMonth.dailyUsedPct, 50);
     expect(midMonth.dailyLeftPct, 50);
     expect(midMonth.dailyStatus, 'ok');
+    expect(midMonth.streakDays, 1);
+    expect(midMonth.themeMode, 'light');
+    expect(midMonth.heatmapLabels, 'SEP,OCT,NOV,DEC');
+  });
+
+  test('computes streak, 7-day strip, and 4-month heatmap with zero amount leaks',
+      () {
+    final now = DateTime(2026, 12, 31);
+    final payload = buildHomeWidgetPayload(
+      monthlyTarget: 31000, // 1000/day
+      bills: const [],
+      allTransactions: [
+        _tx(id: 1, amount: 600, date: DateTime(2026, 11, 29)), // g
+        _tx(id: 2, amount: 900, date: DateTime(2026, 12, 28)), // w
+        _tx(id: 3, amount: 400, date: DateTime(2026, 12, 29)), // g
+        _tx(id: 4, amount: 500, date: DateTime(2026, 12, 30)), // g
+        _tx(id: 5, amount: 300, date: DateTime(2026, 12, 31)), // g*
+      ],
+      now: now,
+      trackingStartDate: DateTime(2026, 11, 29),
+      themeMode: 'invalid_fallback',
+    );
+
+    // Nov 29 through Dec 31 inclusive = 33 consecutive on-track/zero-spend days
+    expect(payload.streakDays, 33);
+    expect(payload.monthWarnDays, 1);
+    expect(payload.monthDaysInMonth, 31);
+    expect(payload.monthDaysLeft, 1);
+    expect(payload.themeMode, 'dark');
+
+    // Week strip for Mon Dec 28 .. Sun Jan 3
+    final week = payload.weekStatusCsv.split(',');
+    expect(week.length, 7);
+    expect(week[0], 'M:w');
+    expect(week[1], 'T:g');
+    expect(week[2], 'W:g');
+    expect(week[3], 'T:g*'); // Thu Dec 31 = today
+    expect(week[4], 'F:f');
+
+    // 4-month heatmap blocks: SEP(30), OCT(31), NOV(30), DEC(31)
+    expect(payload.heatmapLabels, 'SEP,OCT,NOV,DEC');
+    final blocks = payload.heatmapCsv.split('|');
+    expect(blocks.length, 4);
+    expect(blocks[0].split(',').length, 30);
+    expect(blocks[1].split(',').length, 31);
+    expect(blocks[2].split(',').length, 30);
+    expect(blocks[3].split(',').length, 31);
+    expect(blocks[2].split(',')[27], 'p'); // Nov 28 (before tracking started)
+    expect(blocks[2].split(',')[28], 'g'); // Nov 29
+    expect(blocks[3].split(',')[26], 'n'); // Dec 27 (zero spend tracked day)
+    expect(blocks[3].split(',')[30], 'g*'); // Dec 31 = today
+
+    // An over-limit day on Dec 27 breaks the streak to 4 days (Dec 28..31)
+    final withOver = buildHomeWidgetPayload(
+      monthlyTarget: 31000,
+      bills: const [],
+      allTransactions: [
+        _tx(id: 1, amount: 600, date: DateTime(2026, 11, 29)),
+        _tx(id: 2, amount: 1500, date: DateTime(2026, 12, 27)), // r
+        _tx(id: 3, amount: 900, date: DateTime(2026, 12, 28)), // w
+        _tx(id: 4, amount: 400, date: DateTime(2026, 12, 29)), // g
+        _tx(id: 5, amount: 500, date: DateTime(2026, 12, 30)), // g
+        _tx(id: 6, amount: 300, date: DateTime(2026, 12, 31)), // g*
+      ],
+      now: now,
+      trackingStartDate: DateTime(2026, 11, 29),
+    );
+    expect(withOver.streakDays, 4);
+
+    // Zero raw currency leakage
+    final rawValues = payload.toSharedPrefsMap().values.join(' ');
+    expect(rawValues, isNot(contains('₹')));
+    expect(rawValues, isNot(contains('31000')));
   });
 }

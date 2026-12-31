@@ -327,7 +327,7 @@ class BudgetBucketCard extends StatelessWidget {
                 minHeight: 8,
                 backgroundColor: ink.withValues(alpha: 0.16),
                 valueColor: AlwaysStoppedAnimation<Color>(
-                  isOver ? t.negative : t.inkStrong,
+                  isOver ? t.negative : ink,
                 ),
               ),
             ),

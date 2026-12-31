@@ -55,7 +55,7 @@ Future<void> showTransferAchievementSheet(
               labelText: 'Amount to move',
               prefixText: '$symbol ',
               filled: true,
-              fillColor: Colors.white,
+              fillColor: t.glassStrong,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(18),
               ),
@@ -293,7 +293,7 @@ Future<void> showBucketSheet(
                       labelText: 'Category Name',
                       hintText: 'e.g. Food, Fuel, Rent',
                       filled: true,
-                      fillColor: Colors.white,
+                      fillColor: t.glassStrong,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(18),
                       ),
@@ -347,7 +347,7 @@ Future<void> showBucketSheet(
                     ? 'Percentage (%)'
                     : 'Spending Limit',
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: t.glassStrong,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
                 ),

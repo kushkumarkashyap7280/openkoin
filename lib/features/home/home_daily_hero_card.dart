@@ -270,10 +270,13 @@ class _HeroTinyStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.koinTheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.72),
+        color: t.isDark
+            ? const Color(0xE00B0E14)
+            : Colors.white.withValues(alpha: 0.72),
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(

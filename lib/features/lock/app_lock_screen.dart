@@ -97,13 +97,13 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
     final lockoutSecs = lockState.attempts.remainingLockoutSeconds(now);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
+      value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.light,
+        statusBarIconBrightness: t.isDark ? Brightness.light : Brightness.dark,
+        statusBarBrightness: t.isDark ? Brightness.dark : Brightness.light,
       ),
       child: Scaffold(
-        backgroundColor: const Color(0xFFF6F7FB),
+        backgroundColor: t.sheetBackground,
         body: Container(
           decoration: BoxDecoration(gradient: t.backgroundGradient),
           child: SafeArea(
@@ -129,8 +129,8 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
                       const SizedBox(height: 6),
                       Text(
                         showFingerprint
-                            ? 'Enter your password or use fingerprint to continue.'
-                            : 'Enter your password to unlock your expenses.',
+                            ? 'Password or fingerprint to unlock.'
+                            : 'Enter password to unlock.',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 13.5,

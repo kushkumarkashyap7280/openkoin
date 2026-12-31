@@ -130,7 +130,7 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
               ),
               const SizedBox(height: 6),
               Text(
-                'Receipts are optional and always linked to an entry when you add it. This keeps your backups and Excel exports clean.',
+                'Linked to entries only.',
                 style: TextStyle(fontSize: 13, color: t.textMuted, height: 1.45),
               ),
               const SizedBox(height: 10),
@@ -149,7 +149,7 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
           const SizedBox(height: 12),
           Container(
             decoration: BoxDecoration(
-              color: const Color(0xFFF0F1F5),
+              color: t.surfaceSubtle,
               borderRadius: BorderRadius.circular(999),
             ),
             child: TextField(
@@ -215,7 +215,7 @@ class _VaultScreenState extends ConsumerState<VaultScreen> {
             borderRadius: 26,
             padding: const EdgeInsets.all(24),
             child: Text(
-              'No receipts yet. When adding an entry, tap Camera, Gallery, or PDF if you want to save a receipt for it.',
+              'No receipts yet.',
               style: TextStyle(fontSize: 13, color: t.textMuted, height: 1.45),
               textAlign: TextAlign.center,
             ),

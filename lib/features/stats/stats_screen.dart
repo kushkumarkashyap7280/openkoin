@@ -36,7 +36,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      backgroundColor: const Color(0xFFFAFBFD),
+      backgroundColor: t.sheetBackground,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -229,12 +229,12 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                       decoration: BoxDecoration(
                         color: _rangeFilter == opt
                             ? t.inkStrong
-                            : Colors.white,
+                            : t.glassStrong,
                         borderRadius: BorderRadius.circular(999),
                         border: Border.all(
                           color: _rangeFilter == opt
                               ? t.inkStrong
-                              : const Color(0xFF0F172A).withValues(alpha: 0.10),
+                              : t.glassBorder,
                         ),
                       ),
                       child: Text(
@@ -482,7 +482,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: Text(
-                    'Add expenses to see your live spending breakdown.',
+                    'Add entries to see summary.',
                     style: TextStyle(fontSize: 13, color: t.textMuted),
                   ),
                 )
@@ -677,7 +677,7 @@ class _StatsScreenState extends ConsumerState<StatsScreen> {
                             minHeight: 8,
                             backgroundColor: t.onHero.withValues(alpha: 0.16),
                             valueColor:
-                                AlwaysStoppedAnimation<Color>(t.inkStrong),
+                                AlwaysStoppedAnimation<Color>(t.onHero),
                           ),
                         ),
                       ],
@@ -801,7 +801,7 @@ class _StatPillMetric extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F5FA),
+        color: t.surfaceSubtle,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(

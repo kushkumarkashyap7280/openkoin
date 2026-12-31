@@ -180,7 +180,7 @@ class OnboardingCurrencyStep extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'Label only — zero internet or exchange-rate API calls.',
+                'Label only.',
                 style: TextStyle(
                   fontSize: 13,
                   color: t.onHero.withValues(alpha: 0.78),
@@ -242,7 +242,7 @@ class OnboardingCurrencyStep extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(999),
-                        color: selected ? t.inkStrong : Colors.white,
+                        color: selected ? t.inkStrong : t.glassStrong,
                         border: Border.all(
                           color: selected ? Colors.transparent : t.glassBorder,
                         ),
@@ -273,7 +273,7 @@ class OnboardingCurrencyStep extends StatelessWidget {
                         labelText: 'Custom Symbol',
                         hintText: '₹, \$, Rs',
                         filled: true,
-                        fillColor: Colors.white,
+                        fillColor: t.glassStrong,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(18),
                         ),
@@ -291,7 +291,7 @@ class OnboardingCurrencyStep extends StatelessWidget {
                         labelText: 'Custom Code',
                         hintText: 'INR, USD, CHF',
                         filled: true,
-                        fillColor: Colors.white,
+                        fillColor: t.glassStrong,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(18),
                         ),
@@ -385,7 +385,7 @@ class OnboardingTargetStep extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'Pick what feels easiest — no past days are counted.',
+                'Start from today.',
                 style: TextStyle(
                   fontSize: 13,
                   color: t.onHero.withValues(alpha: 0.78),
@@ -438,14 +438,27 @@ class OnboardingTargetStep extends StatelessWidget {
                 controller: targetController,
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w900,
+                  color: t.onHero,
                 ),
                 decoration: InputDecoration(
                   labelText: inputLabel,
+                  labelStyle: TextStyle(
+                    color: t.onHero.withValues(alpha: 0.72),
+                    fontWeight: FontWeight.w700,
+                  ),
                   hintText: '0 (optional)',
+                  hintStyle: TextStyle(
+                    color: t.onHero.withValues(alpha: 0.45),
+                  ),
                   prefixText: '$symbol ',
+                  prefixStyle: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w900,
+                    color: t.onHero,
+                  ),
                   filled: true,
                   fillColor: Colors.white.withValues(alpha: 0.92),
                   border: OutlineInputBorder(

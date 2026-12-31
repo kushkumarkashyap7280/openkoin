@@ -1474,7 +1474,7 @@
             <path d="m7 10 5 5 5-5" />
             <path d="M5 21h14" />
           </svg>
-          <span id="navDownloadLabel">v0.0.1</span>
+          <span id="navDownloadLabel">v0.5.0</span>
         </a>
 
         <details class="mobile-menu" id="mobileMenu">
@@ -1493,7 +1493,7 @@
             <a
               id="mobileDownloadBtn"
               href="https://github.com/kushkumarkashyap7280/openkoin/releases"
-            >Releases (v0.0.1)</a>
+            >Releases (v0.5.0)</a>
           </div>
         </details>
       </div>
@@ -1527,7 +1527,7 @@
                   <path d="m7 10 5 5 5-5" />
                   <path d="M5 21h14" />
                 </svg>
-                <span id="heroDownloadLabel">Download APK (v0.0.1)</span>
+                <span id="heroDownloadLabel">Download APK (v0.5.0)</span>
               </a>
               <a
                 class="btn btn-secondary"
@@ -1542,8 +1542,8 @@
             </div>
 
             <div class="hero-meta">
-              <span id="heroMetaVersion">Initial: v0.0.1 (Build 1)</span>
-              <span id="heroMetaSize">Early Preview</span>
+              <span id="heroMetaVersion">Latest: v0.5.0 (Build 2)</span>
+              <span id="heroMetaSize">Dark Mode &amp; Widgets</span>
               <span>MIT License</span>
               <span>No account or ads</span>
             </div>
@@ -1951,7 +1951,7 @@
 
           <div class="releases-footer">
             <p id="releasesStatus" class="releases-status">
-              Initial early version (v0.0.1) — checking GitHub Releases...
+              Latest version (v0.5.0) — checking GitHub Releases...
             </p>
             <a
               class="chip-link"
@@ -2215,6 +2215,25 @@
 
         const FALLBACK_RELEASES = [
           {
+            tag_name: "v0.5.0",
+            name: "OpenKoin v0.5.0 (Build 2) — Dark Mode, Heatmap Widgets & Clean UI",
+            published_at: "2026-12-31T13:00:00Z",
+            html_url:
+              "https://github.com/kushkumarkashyap7280/openkoin/releases/tag/v0.5.0",
+            assets: [],
+            body: [
+              "## Added",
+              "- Obsidian Pastel Dark Mode with Light, Dark, and System Appearance switcher.",
+              "- Redesigned percentage-only Android widgets: OpenKoin Today (4x2, rings + 7-day strip) and OpenKoin Progress (4x3, LeetCode-style 4-month dot heatmap).",
+              "- Start From Today onboarding with Daily / Weekly / Monthly limits and Skip limit for now.",
+              "- Floating pill toast notifications positioned cleanly above the bottom dock.",
+              "## Changed",
+              "- Clean tap-to-edit Settings hub (no open blinking text fields), removed redundant top menu button, and simplified plain-English copy across screens.",
+              "## Fixed",
+              "- Android Back button now steps back through deep pages and closes the drawer before exiting.",
+            ].join("\n"),
+          },
+          {
             tag_name: "v0.0.1",
             name: "OpenKoin v0.0.1 (Build 1) — Initial Preview",
             published_at: "2026-12-31T06:30:00Z",
@@ -2223,7 +2242,7 @@
             assets: [],
             body: [
               "## Added",
-              "- Two percentage-only Android home-screen widgets (Daily Limit & Monthly Calendar) — 100% offline, zero raw amounts stored.",
+              "- Two percentage-only Android home-screen widgets (Daily Limit & Monthly Calendar) — zero raw amounts stored.",
               "- 1-tap Quick Repeat chips, Repeat button on recent entries, haptic feedback, and calm under-budget streak pill.",
               "- Cross-version Restore Backup (.zip) with manifest schema checking, zip-slip protection, and live progress bar.",
               "- Custom Date Range, Category, With Receipt, Sort, and tap-for-details drill-down across Home, Transactions, Insights, People, Vault, Goals, and Bills.",
@@ -2720,7 +2739,7 @@
         // Render initial baseline snapshot immediately so content is instant with zero blank state
         renderReleases(
           FALLBACK_RELEASES,
-          "Initial early version (v0.0.1) — no tagged APK release published yet."
+          "Showing latest snapshot (v0.5.0)."
         );
 
         // Refresh live from GitHub Releases API when reachable

@@ -194,18 +194,21 @@ class _ExcelScreenState extends ConsumerState<ExcelScreen> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Excel Sync (.xlsx)',
-                      style:
-                          TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: t.onHero,
+                      ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
               Text(
-                'Sheets: Summary, Expenses, Budgets, People_Ledger.\nAmounts stay plain numbers with Currency in its own column.',
+                'Export or import .xlsx files.',
                 style: TextStyle(
                   fontSize: 12.5,
                   color: t.onHero.withValues(alpha: 0.8),

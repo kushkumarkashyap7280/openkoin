@@ -112,7 +112,7 @@ void main() {
     );
     await tester.tap(find.text('See All'));
     await tester.pumpAndSettle();
-    expect(find.text('All Transactions'), findsOneWidget);
+    expect(find.text('Transactions'), findsOneWidget);
 
     await tester.tap(find.text('Plan'));
     await tester.pumpAndSettle();
@@ -130,15 +130,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Monthly Bills'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.menu_rounded));
+    await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
     expect(find.text('Recurring Bills'), findsNothing);
     expect(find.text('Savings Goals'), findsNothing);
     expect(find.text('App Updates'), findsNothing);
-    expect(find.text('Data & Backup'), findsOneWidget);
-    await tester.tap(find.text('Data & Backup').last);
+    expect(find.text('Backup'), findsOneWidget);
+    await tester.tap(find.text('Backup').last);
     await tester.pumpAndSettle();
-    expect(find.text('Backup (.zip)'), findsOneWidget);
+    expect(find.text('Backup (.zip)'), findsWidgets);
     expect(find.text('Excel (.xlsx)'), findsOneWidget);
     expect(find.text('Create Backup (.zip)'), findsOneWidget);
 
@@ -146,9 +146,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Excel Sync (.xlsx)'), findsOneWidget);
 
-    await tester.tap(find.byIcon(Icons.menu_rounded));
+    await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Spending Insights').last);
+    await tester.tap(find.text('Summary').last);
     await tester.pumpAndSettle();
     expect(find.text('Budget Pace'), findsOneWidget);
     expect(find.text('Category Breakdown'), findsOneWidget);
@@ -157,13 +157,149 @@ void main() {
     await _disposeDbAndTree(tester, db);
   });
 
-  test('ThemePaletteNotifier stays on focused Light Mode', () {
-    final container = ProviderContainer();
-    addTearDown(container.dispose);
+  test('ThemePaletteNotifier defaults to light and switches modes', () async {
+    final db = _createTestDb();
+    final container = ProviderContainer(
+      overrides: [appDatabaseProvider.overrideWithValue(db)],
+    );
+    addTearDown(() async {
+      container.dispose();
+      await db.close();
+    });
 
     expect(
       container.read(themePaletteProvider),
       OpenKoinPalette.light,
     );
+    expect(OpenKoinPalette.fromName('dark'), OpenKoinPalette.dark);
+    expect(OpenKoinPalette.fromName('system'), OpenKoinPalette.system);
+    expect(OpenKoinPalette.fromName('midnightAurora'), OpenKoinPalette.light);
+
+    await container
+        .read(themePaletteProvider.notifier)
+        .setPalette(OpenKoinPalette.dark);
+    expect(container.read(themePaletteProvider), OpenKoinPalette.dark);
+    expect(
+      container.read(themePaletteProvider).themeMode,
+      ThemeMode.dark,
+    );
+
+    await container
+        .read(themePaletteProvider.notifier)
+        .setPalette(OpenKoinPalette.system);
+    expect(container.read(themePaletteProvider), OpenKoinPalette.system);
+    expect(
+      container.read(themePaletteProvider).themeMode,
+      ThemeMode.system,
+    );
+  });
+
+  testWidgets('Appearance switcher applies Dark Mode and persists in database',
+      (tester) async {
+    final db = _createTestDb();
+    await db.completeOnboarding(
+      currencySymbol: '₹',
+      currencyCode: 'INR',
+      monthlyTarget: 25000,
+      themePalette: 'light',
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        child: const OpenKoinApp(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 1000));
+    await tester.pumpAndSettle();
+
+    // Open Settings via bottom More tab -> drawer
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Settings').last);
+    await tester.pumpAndSettle();
+
+    // Settings hub shows clean rows (no open blinking text fields)
+    expect(find.byType(TextField), findsNothing);
+    expect(find.byKey(const Key('settings_row_appearance')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('settings_row_appearance')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('appearance_dark')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('appearance_dark')));
+    await tester.pumpAndSettle();
+
+    final appDark = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(appDark.themeMode, ThemeMode.dark);
+    final savedDark = await db.getSettings();
+    expect(savedDark.themePalette, 'dark');
+
+    await tester.tap(find.byKey(const Key('appearance_system')));
+    await tester.pumpAndSettle();
+
+    final appSystem = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(appSystem.themeMode, ThemeMode.system);
+    final savedSystem = await db.getSettings();
+    expect(savedSystem.themePalette, 'system');
+
+    await _disposeDbAndTree(tester, db);
+  });
+
+  testWidgets('Android Back navigates deep pages and closes drawer before exiting',
+      (tester) async {
+    final db = _createTestDb();
+    await db.completeOnboarding(
+      currencySymbol: '₹',
+      currencyCode: 'INR',
+      monthlyTarget: 25000,
+      themePalette: 'light',
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        child: const OpenKoinApp(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 1000));
+    await tester.pumpAndSettle();
+
+    // Home -> More -> Settings
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Settings').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Theme, lock & budget'), findsOneWidget);
+
+    // Settings -> Updates (/updates)
+    await tester.tap(find.byKey(const Key('settings_row_updates')));
+    await tester.pumpAndSettle();
+    expect(find.text('App version'), findsOneWidget);
+
+    // Back #1: /updates -> /settings (does NOT close app)
+    final handled1 = await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(handled1, isTrue);
+    expect(find.text('Theme, lock & budget'), findsOneWidget);
+
+    // Open drawer on /settings via More tab -> Back #2 closes drawer ONLY
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    expect(find.text('Transactions'), findsOneWidget);
+    final handled2 = await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(handled2, isTrue);
+    expect(find.text('Theme, lock & budget'), findsOneWidget);
+    expect(find.text('Transactions'), findsNothing);
+
+    // Back #3: /settings -> Home (/)
+    final handled3 = await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(handled3, isTrue);
+    expect(find.text('OpenKoin'), findsOneWidget);
+    expect(find.text('Left Today'), findsOneWidget);
+
+    await _disposeDbAndTree(tester, db);
   });
 }

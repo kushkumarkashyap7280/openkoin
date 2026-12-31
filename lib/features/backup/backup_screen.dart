@@ -314,18 +314,21 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'Offline Backup (.zip)',
-                      style:
-                          TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                      'Backup (.zip)',
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w800,
+                        color: t.onHero,
+                      ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
               Text(
-                'Saves your Excel workbook, manifest, and linked receipt files into one offline archive right on your phone.',
+                'Saves all entries and receipts in one file.',
                 style: TextStyle(
                   fontSize: 13,
                   color: t.onHero.withValues(alpha: 0.8),

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/openkoin_theme.dart';
 import '../../shared/widgets/openkoin_logo.dart';
 
-/// Simple, calm warm-white sidebar drawer that pairs smoothly with every pastel page.
+/// Theme-aware sidebar drawer matching OpenKoin's light and obsidian dark modes.
 class OpenKoinDrawer extends StatelessWidget {
   const OpenKoinDrawer({
     super.key,
@@ -14,6 +15,7 @@ class OpenKoinDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.koinTheme;
     return Drawer(
       backgroundColor: Colors.transparent,
       elevation: 0,
@@ -21,10 +23,10 @@ class OpenKoinDrawer extends StatelessWidget {
       child: ClipRRect(
         borderRadius: const BorderRadius.horizontal(left: Radius.circular(32)),
         child: DecoratedBox(
-          decoration: const BoxDecoration(
-            color: Color(0xFFFAFBFD),
+          decoration: BoxDecoration(
+            color: t.drawerBackground,
             border: Border(
-              left: BorderSide(color: Color(0xFFE5E9F0), width: 1),
+              left: BorderSide(color: t.glassBorder, width: 1),
             ),
           ),
           child: SafeArea(
@@ -36,16 +38,16 @@ class OpenKoinDrawer extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Row(
+                      Row(
                         children: [
-                          OpenKoinLogo(size: 38),
-                          SizedBox(width: 10),
+                          const OpenKoinLogo(size: 38),
+                          const SizedBox(width: 10),
                           Text(
                             'OpenKoin',
                             style: TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w800,
-                              color: Color(0xFF0F1115),
+                              color: t.textPrimary,
                             ),
                           ),
                         ],
@@ -55,11 +57,15 @@ class OpenKoinDrawer extends StatelessWidget {
                         child: Container(
                           width: 38,
                           height: 38,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Color(0xFFF1F3F8),
+                            color: t.surfaceSubtle,
                           ),
-                          child: const Icon(Icons.close_rounded, size: 19),
+                          child: Icon(
+                            Icons.close_rounded,
+                            size: 19,
+                            color: t.textPrimary,
+                          ),
                         ),
                       ),
                     ],
@@ -69,35 +75,35 @@ class OpenKoinDrawer extends StatelessWidget {
                     child: ListView(
                       padding: EdgeInsets.zero,
                       children: [
-                        const _DrawerSectionLabel('TOOLS'),
+                        const _DrawerSectionLabel('MORE'),
                         _DrawerTile(
                           icon: Icons.receipt_long_rounded,
-                          label: 'All Transactions',
+                          label: 'Transactions',
                           active: currentLocation == '/transactions',
                           onTap: () => onNavigate('/transactions'),
                         ),
                         _DrawerTile(
                           icon: Icons.bar_chart_rounded,
-                          label: 'Spending Insights',
+                          label: 'Summary',
                           active: currentLocation == '/stats',
                           onTap: () => onNavigate('/stats'),
                         ),
                         _DrawerTile(
                           icon: Icons.attach_file_rounded,
-                          label: 'Receipt Vault',
+                          label: 'Receipts',
                           active: currentLocation == '/vault',
                           onTap: () => onNavigate('/vault'),
                         ),
                         _DrawerTile(
                           icon: Icons.archive_rounded,
-                          label: 'Data & Backup',
+                          label: 'Backup',
                           active: currentLocation == '/data' ||
                               currentLocation == '/backup' ||
                               currentLocation == '/excel',
                           onTap: () => onNavigate('/data'),
                         ),
                         const SizedBox(height: 16),
-                        const Divider(color: Color(0xFFE8ECF2)),
+                        Divider(color: t.glassBorder),
                         const SizedBox(height: 12),
                         const _DrawerSectionLabel('APP'),
                         _DrawerTile(
@@ -110,15 +116,15 @@ class OpenKoinDrawer extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const Divider(color: Color(0xFFE8ECF2)),
-                  const Padding(
-                    padding: EdgeInsets.only(top: 6),
+                  Divider(color: t.glassBorder),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
                     child: Center(
                       child: Text(
-                        'v0.0.1 (Build 1)  •  100% Offline',
+                        'v0.5.0',
                         style: TextStyle(
                           fontSize: 11.5,
-                          color: Color(0xFF6B7280),
+                          color: t.textMuted,
                         ),
                       ),
                     ),
@@ -140,15 +146,16 @@ class _DrawerSectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.koinTheme;
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w700,
           letterSpacing: 0.9,
-          color: Color(0xFF8A93A5),
+          color: t.textMuted,
         ),
       ),
     );
@@ -170,10 +177,11 @@ class _DrawerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final t = context.koinTheme;
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Material(
-        color: active ? const Color(0xFF0F1115) : Colors.transparent,
+        color: active ? t.inkStrong : Colors.transparent,
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
@@ -185,7 +193,7 @@ class _DrawerTile extends StatelessWidget {
                 Icon(
                   icon,
                   size: 21,
-                  color: active ? Colors.white : const Color(0xFF374151),
+                  color: active ? t.onInk : t.textPrimary,
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -194,7 +202,7 @@ class _DrawerTile extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 14.5,
                       fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                      color: active ? Colors.white : const Color(0xFF1F2937),
+                      color: active ? t.onInk : t.textPrimary,
                     ),
                   ),
                 ),
@@ -202,8 +210,8 @@ class _DrawerTile extends StatelessWidget {
                   Icons.chevron_right_rounded,
                   size: 18,
                   color: active
-                      ? Colors.white.withValues(alpha: 0.72)
-                      : const Color(0xFF9CA3AF),
+                      ? t.onInk.withValues(alpha: 0.72)
+                      : t.textMuted,
                 ),
               ],
             ),

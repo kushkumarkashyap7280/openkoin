@@ -86,7 +86,7 @@ class _RecurringBillsScreenState extends ConsumerState<RecurringBillsScreen> {
                 decoration: InputDecoration(
                   labelText: 'Bill Name (e.g. Mobile Recharge)',
                   filled: true,
-                  fillColor: Colors.white,
+                  fillColor: t.glassStrong,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(18),
                   ),
@@ -103,7 +103,7 @@ class _RecurringBillsScreenState extends ConsumerState<RecurringBillsScreen> {
                       decoration: InputDecoration(
                         labelText: 'Amount',
                         filled: true,
-                        fillColor: Colors.white,
+                        fillColor: t.glassStrong,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(18),
                         ),
@@ -118,7 +118,7 @@ class _RecurringBillsScreenState extends ConsumerState<RecurringBillsScreen> {
                       decoration: InputDecoration(
                         labelText: 'Pay Day (1-28)',
                         filled: true,
-                        fillColor: Colors.white,
+                        fillColor: t.glassStrong,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(18),
                         ),
@@ -239,12 +239,12 @@ class _RecurringBillsScreenState extends ConsumerState<RecurringBillsScreen> {
                       decoration: BoxDecoration(
                         color: _statusFilter == opt
                             ? t.inkStrong
-                            : Colors.white,
+                            : t.glassStrong,
                         borderRadius: BorderRadius.circular(999),
                         border: Border.all(
                           color: _statusFilter == opt
                               ? t.inkStrong
-                              : const Color(0xFF0F172A).withValues(alpha: 0.10),
+                              : t.glassBorder,
                         ),
                       ),
                       child: Text(

@@ -17,8 +17,8 @@ class UpdatesScreen extends StatefulWidget {
 
 class _UpdatesScreenState extends State<UpdatesScreen> {
   final _client = ReleaseUpdateClient();
-  String _currentVersion = '0.0.1';
-  int _currentBuild = 1;
+  String _currentVersion = '0.5.0';
+  int _currentBuild = 2;
   bool _checking = false;
   bool _downloading = false;
   double _progress = 0;
@@ -78,8 +78,7 @@ class _UpdatesScreenState extends State<UpdatesScreen> {
       }
     } catch (_) {
       if (!mounted) return;
-      setState(() => _status =
-          'No internet connection right now. The app continues working 100% offline.');
+      setState(() => _status = 'No internet right now.');
     } finally {
       if (mounted) setState(() => _checking = false);
     }
@@ -131,7 +130,7 @@ class _UpdatesScreenState extends State<UpdatesScreen> {
   Widget build(BuildContext context) {
     final t = context.koinTheme;
     final cardColor =
-        (_available != null || _upToDate) ? t.pastelMint : Colors.white;
+        (_available != null || _upToDate) ? t.pastelMint : t.glassStrong;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 8, 18, 120),
@@ -141,7 +140,7 @@ class _UpdatesScreenState extends State<UpdatesScreen> {
           decoration: BoxDecoration(
             color: cardColor,
             borderRadius: BorderRadius.circular(30),
-            border: cardColor == Colors.white
+            border: cardColor == t.glassStrong
                 ? Border.all(color: t.glassBorder)
                 : null,
           ),
@@ -190,7 +189,7 @@ class _UpdatesScreenState extends State<UpdatesScreen> {
               ),
               const SizedBox(height: 12),
               Text(
-                'Checks GitHub Releases only when you tap the button below. Updating keeps your local database and receipts.',
+                'Checks only when you tap. Data stays safe.',
                 style: TextStyle(fontSize: 12.5, color: t.textMuted, height: 1.45),
               ),
               const SizedBox(height: 16),

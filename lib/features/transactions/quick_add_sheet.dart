@@ -12,6 +12,7 @@ import '../../data/database/app_database.dart';
 import '../../data/database/database_queries.dart';
 import '../../data/providers/database_providers.dart';
 import '../../domain/amount_calculator.dart';
+import '../../shared/widgets/koin_toast.dart';
 import '../../shared/widgets/slide_up_page.dart';
 import 'quick_add_widgets.dart';
 
@@ -112,9 +113,7 @@ class _QuickAddSheetState extends ConsumerState<_QuickAddSheet> {
       });
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not open camera or gallery.')),
-        );
+        showKoinToast(context, 'Could not open photos', isError: true);
       }
     }
   }
@@ -164,9 +163,7 @@ class _QuickAddSheetState extends ConsumerState<_QuickAddSheet> {
   Future<void> _save() async {
     final evaluated = evaluateAmountExpression(_amountCtrl.text);
     if (evaluated == null || evaluated <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter an amount.')),
-      );
+      showKoinToast(context, 'Enter an amount', isError: true);
       return;
     }
 
@@ -249,7 +246,7 @@ class _QuickAddSheetState extends ConsumerState<_QuickAddSheet> {
 
     return SlideUpFormScaffold(
       title: isEdit ? 'Edit Entry' : 'Add Entry',
-      subtitle: 'Fast entry — note & receipt are optional',
+      subtitle: 'Note & receipt optional',
       bottomBar: SizedBox(
         width: double.infinity,
         child: FilledButton(
@@ -307,7 +304,7 @@ class _QuickAddSheetState extends ConsumerState<_QuickAddSheet> {
           if (_type == 'expense') ...[
             if (categories.isEmpty)
               Text(
-                'No categories yet — you can save without one or add your own in Plan → Budgets.',
+                'No categories yet. Add in Plan.',
                 style: TextStyle(fontSize: 12.5, color: t.textMuted),
               )
             else
@@ -345,11 +342,9 @@ class _QuickAddSheetState extends ConsumerState<_QuickAddSheet> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: t.glassStrong,
                 borderRadius: BorderRadius.circular(999),
-                border: Border.all(
-                  color: const Color(0xFF0F172A).withValues(alpha: 0.12),
-                ),
+                border: Border.all(color: t.glassBorder),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -382,7 +377,7 @@ class _QuickAddSheetState extends ConsumerState<_QuickAddSheet> {
                 labelText: 'Note (optional)',
                 hintText: 'e.g. Fuel, tea, lunch',
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: t.glassStrong,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
                 ),

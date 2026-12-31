@@ -65,7 +65,7 @@ class PersonDetailScreen extends ConsumerWidget {
             : 'All Settled';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAFAFD),
+      backgroundColor: t.sheetBackground,
       body: SafeArea(
         child: Column(
           children: [
@@ -80,12 +80,14 @@ class PersonDetailScreen extends ConsumerWidget {
                       height: 44,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.white,
-                        border: Border.all(
-                          color: const Color(0xFF0F172A).withValues(alpha: 0.12),
-                        ),
+                        color: t.glassStrong,
+                        border: Border.all(color: t.glassBorder),
                       ),
-                      child: const Icon(Icons.arrow_back_rounded, size: 22),
+                      child: Icon(
+                        Icons.arrow_back_rounded,
+                        size: 22,
+                        color: t.textPrimary,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -94,9 +96,10 @@ class PersonDetailScreen extends ConsumerWidget {
                       person.name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 19,
                         fontWeight: FontWeight.w800,
+                        color: t.textPrimary,
                       ),
                     ),
                   ),
@@ -109,7 +112,7 @@ class PersonDetailScreen extends ConsumerWidget {
                       Clipboard.setData(ClipboardData(text: msg));
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text('Reminder copied — paste in WhatsApp/SMS'),
+                          content: Text('Reminder copied'),
                         ),
                       );
                     },
@@ -119,17 +122,16 @@ class PersonDetailScreen extends ConsumerWidget {
                         vertical: 10,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: t.glassStrong,
                         borderRadius: BorderRadius.circular(999),
-                        border: Border.all(
-                          color: const Color(0xFF0F172A).withValues(alpha: 0.12),
-                        ),
+                        border: Border.all(color: t.glassBorder),
                       ),
-                      child: const Text(
+                      child: Text(
                         'Remind',
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
+                          color: t.textPrimary,
                         ),
                       ),
                     ),
@@ -192,7 +194,7 @@ class PersonDetailScreen extends ConsumerWidget {
                       borderRadius: 24,
                       padding: const EdgeInsets.all(22),
                       child: Text(
-                        'No entries with ${person.name} yet. Tap I Gave or I Took below.',
+                        'No entries yet.',
                         style: TextStyle(fontSize: 13, color: t.textMuted),
                         textAlign: TextAlign.center,
                       ),
@@ -282,11 +284,9 @@ class PersonDetailScreen extends ConsumerWidget {
             Container(
               padding: const EdgeInsets.fromLTRB(18, 10, 18, 16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: t.sheetBackground,
                 border: Border(
-                  top: BorderSide(
-                    color: const Color(0xFF0F172A).withValues(alpha: 0.08),
-                  ),
+                  top: BorderSide(color: t.glassBorder),
                 ),
               ),
               child: Row(

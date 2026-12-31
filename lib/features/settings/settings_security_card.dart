@@ -6,6 +6,7 @@ import '../../data/providers/database_providers.dart';
 import '../../domain/app_lock_service.dart';
 import '../lock/app_lock_controller.dart';
 import '../lock/app_lock_dialogs.dart';
+import '../../shared/widgets/koin_toast.dart';
 
 /// Pastel Mint card managing App Lock password, fingerprint unlock, timeout, and manual lock.
 class SettingsSecurityCard extends ConsumerWidget {
@@ -24,7 +25,6 @@ class SettingsSecurityCard extends ConsumerWidget {
     final current = settings;
     if (current == null) return;
     final db = ref.read(appDatabaseProvider);
-    final messenger = ScaffoldMessenger.of(context);
 
     if (enable) {
       final password = await showSetAppLockPasswordDialog(context);
@@ -33,9 +33,7 @@ class SettingsSecurityCard extends ConsumerWidget {
       await db.setAppLockPassword(passwordHash: hash, enableLock: true);
       ref.read(appLockStateProvider.notifier).markUnlocked();
       if (context.mounted) {
-        messenger.showSnackBar(
-          const SnackBar(content: Text('App lock enabled')),
-        );
+        showKoinToast(context, 'App lock on');
       }
       return;
     }
@@ -43,16 +41,14 @@ class SettingsSecurityCard extends ConsumerWidget {
     final verified = await showVerifyAppLockPasswordDialog(
       context,
       storedHash: current.appLockPasswordHash,
-      title: 'Disable App Lock',
-      subtitle: 'Enter your current password to turn off app lock.',
+      title: 'Turn Off Lock',
+      subtitle: 'Enter your password.',
       confirmLabel: 'Turn Off',
     );
     if (verified != true || !context.mounted) return;
     await db.disableAppLock();
     if (context.mounted) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('App lock disabled')),
-      );
+      showKoinToast(context, 'App lock off');
     }
   }
 
@@ -62,17 +58,17 @@ class SettingsSecurityCard extends ConsumerWidget {
     final verified = await showVerifyAppLockPasswordDialog(
       context,
       storedHash: current.appLockPasswordHash,
-      title: 'Verify Current Password',
-      subtitle: 'Confirm your existing password before setting a new one.',
+      title: 'Current Password',
+      subtitle: 'Enter password to continue.',
       confirmLabel: 'Next',
     );
     if (verified != true || !context.mounted) return;
 
     final nextPassword = await showSetAppLockPasswordDialog(
       context,
-      title: 'Change Password',
-      subtitle: 'Choose a new password (at least 4 characters).',
-      confirmLabel: 'Update',
+      title: 'New Password',
+      subtitle: 'At least 4 characters.',
+      confirmLabel: 'Save',
     );
     if (nextPassword == null || !context.mounted) return;
 
@@ -82,9 +78,7 @@ class SettingsSecurityCard extends ConsumerWidget {
         );
     ref.read(appLockStateProvider.notifier).markUnlocked();
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('App lock password updated')),
-      );
+      showKoinToast(context, 'Password updated');
     }
   }
 
@@ -94,34 +88,25 @@ class SettingsSecurityCard extends ConsumerWidget {
     bool enable,
   ) async {
     final db = ref.read(appDatabaseProvider);
-    final messenger = ScaffoldMessenger.of(context);
     if (!enable) {
       await db.setAppLockBiometricEnabled(false);
       if (context.mounted) {
-        messenger.showSnackBar(
-          const SnackBar(content: Text('Fingerprint unlock turned off')),
-        );
+        showKoinToast(context, 'Fingerprint off');
       }
       return;
     }
 
     final ok = await ref.read(appLockStateProvider.notifier).confirmBiometric(
-          reason: 'Confirm your fingerprint to enable biometric unlock',
+          reason: 'Confirm fingerprint',
         );
     if (!context.mounted) return;
     if (!ok) {
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Fingerprint verification cancelled or failed'),
-        ),
-      );
+      showKoinToast(context, 'Fingerprint failed', isError: true);
       return;
     }
     await db.setAppLockBiometricEnabled(true);
     if (context.mounted) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('Fingerprint unlock enabled')),
-      );
+      showKoinToast(context, 'Fingerprint on');
     }
   }
 
@@ -173,9 +158,7 @@ class SettingsSecurityCard extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      lockEnabled
-                          ? 'Protected locally on this device'
-                          : 'Lock OpenKoin with password & fingerprint',
+                      lockEnabled ? 'On this phone' : 'Password & fingerprint',
                       style: TextStyle(
                         fontSize: 12,
                         color: t.onHero.withValues(alpha: 0.78),
@@ -201,9 +184,7 @@ class SettingsSecurityCard extends ConsumerWidget {
                 ),
               ),
               subtitle: Text(
-                lockEnabled
-                    ? 'Password required on launch & resume'
-                    : 'Set a password or PIN to protect your data',
+                lockEnabled ? 'Asks on open' : 'Set password or PIN',
                 style: TextStyle(
                   fontSize: 12,
                   color: t.onHero.withValues(alpha: 0.74),
@@ -236,9 +217,7 @@ class SettingsSecurityCard extends ConsumerWidget {
                   ],
                 ),
                 subtitle: Text(
-                  bioAvailable
-                      ? 'Unlock faster using fingerprint or biometric'
-                      : 'No fingerprint or biometric enrolled on this device',
+                  bioAvailable ? 'Quick unlock' : 'Not set on phone',
                   style: TextStyle(
                     fontSize: 12,
                     color: t.onHero.withValues(alpha: 0.74),
@@ -252,7 +231,7 @@ class SettingsSecurityCard extends ConsumerWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Auto-lock after leaving app',
+              'Auto-lock',
               style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w700,

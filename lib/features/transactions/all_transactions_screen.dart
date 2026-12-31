@@ -209,7 +209,7 @@ class _AllTransactionsScreenState extends ConsumerState<AllTransactionsScreen> {
             children: [
               Container(
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF0F1F5),
+                  color: t.surfaceSubtle,
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: TextField(

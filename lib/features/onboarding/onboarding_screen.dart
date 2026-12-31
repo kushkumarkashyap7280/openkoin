@@ -71,15 +71,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         : _symbolController.text.trim();
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: const SystemUiOverlayStyle(
+      value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.dark,
-        statusBarBrightness: Brightness.light,
-        systemNavigationBarColor: Color(0xFFFAFBFD),
-        systemNavigationBarIconBrightness: Brightness.dark,
+        statusBarIconBrightness: t.isDark ? Brightness.light : Brightness.dark,
+        statusBarBrightness: t.isDark ? Brightness.dark : Brightness.light,
+        systemNavigationBarColor: t.sheetBackground,
+        systemNavigationBarIconBrightness:
+            t.isDark ? Brightness.light : Brightness.dark,
       ),
       child: Scaffold(
-        backgroundColor: const Color(0xFFFAFBFD),
+        backgroundColor: t.sheetBackground,
         body: SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
@@ -96,9 +97,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       height: 8,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(999),
-                        color: active
-                            ? t.inkStrong
-                            : const Color(0xFF0F1115).withValues(alpha: 0.14),
+                        color: active ? t.inkStrong : t.trackColor,
                       ),
                     );
                   }),
@@ -153,19 +152,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(vertical: 15),
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: t.glassStrong,
                               borderRadius: BorderRadius.circular(999),
-                              border: Border.all(
-                                color: const Color(0xFF0F1115)
-                                    .withValues(alpha: 0.12),
-                              ),
+                              border: Border.all(color: t.glassBorder),
                             ),
-                            child: const Center(
+                            child: Center(
                               child: Text(
                                 'Back',
                                 style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
+                                  color: t.textPrimary,
                                 ),
                               ),
                             ),

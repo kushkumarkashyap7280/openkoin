@@ -219,7 +219,7 @@ class HomeTransactionTile extends StatelessWidget {
                   height: 30,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: const Color(0xFFF1F3F8),
+                    color: t.surfaceSubtle,
                   ),
                   child: Icon(
                     Icons.replay_rounded,

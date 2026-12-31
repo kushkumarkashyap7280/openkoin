@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/openkoin_theme.dart';
+import 'core/theme/theme_controller.dart';
 import 'data/providers/database_providers.dart';
 import 'features/lock/app_lock_controller.dart';
 import 'features/lock/app_lock_screen.dart';
@@ -57,13 +58,18 @@ class _OpenKoinAppState extends ConsumerState<OpenKoinApp>
   Widget build(BuildContext context) {
     final settingsAsync = ref.watch(settingsStreamProvider);
     final lockState = ref.watch(appLockStateProvider);
-    final theme = OpenKoinThemeTokens.buildThemeData();
+    final palette = ref.watch(themePaletteProvider);
+    final lightTheme = OpenKoinThemeTokens.buildThemeData(OpenKoinPalette.light);
+    final darkTheme = OpenKoinThemeTokens.buildThemeData(OpenKoinPalette.dark);
+    final themeMode = palette.themeMode;
 
     if (!_splashDone) {
       return MaterialApp(
         title: 'OpenKoin',
         debugShowCheckedModeBanner: false,
-        theme: theme,
+        theme: lightTheme,
+        darkTheme: darkTheme,
+        themeMode: themeMode,
         home: const OpenKoinSplashScreen(),
       );
     }
@@ -72,13 +78,17 @@ class _OpenKoinAppState extends ConsumerState<OpenKoinApp>
       loading: () => MaterialApp(
         title: 'OpenKoin',
         debugShowCheckedModeBanner: false,
-        theme: theme,
+        theme: lightTheme,
+        darkTheme: darkTheme,
+        themeMode: themeMode,
         home: const OpenKoinSplashScreen(),
       ),
       error: (err, _) => MaterialApp(
         title: 'OpenKoin',
         debugShowCheckedModeBanner: false,
-        theme: theme,
+        theme: lightTheme,
+        darkTheme: darkTheme,
+        themeMode: themeMode,
         home: Scaffold(
           body: Center(child: Text('Database error: $err')),
         ),
@@ -88,7 +98,9 @@ class _OpenKoinAppState extends ConsumerState<OpenKoinApp>
           return MaterialApp(
             title: 'OpenKoin',
             debugShowCheckedModeBanner: false,
-            theme: theme,
+            theme: lightTheme,
+            darkTheme: darkTheme,
+            themeMode: themeMode,
             home: const OnboardingScreen(),
           );
         }
@@ -99,7 +111,9 @@ class _OpenKoinAppState extends ConsumerState<OpenKoinApp>
           return MaterialApp(
             title: 'OpenKoin',
             debugShowCheckedModeBanner: false,
-            theme: theme,
+            theme: lightTheme,
+            darkTheme: darkTheme,
+            themeMode: themeMode,
             home: AppLockScreen(settings: settings),
           );
         }
@@ -108,7 +122,9 @@ class _OpenKoinAppState extends ConsumerState<OpenKoinApp>
         return MaterialApp.router(
           title: 'OpenKoin',
           debugShowCheckedModeBanner: false,
-          theme: theme,
+          theme: lightTheme,
+          darkTheme: darkTheme,
+          themeMode: themeMode,
           routerConfig: router,
         );
       },

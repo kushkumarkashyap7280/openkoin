@@ -14,7 +14,7 @@ Future<void> pickPersonFromContacts(BuildContext context, WidgetRef ref) async {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Contacts permission denied — add manually instead.'),
+            content: Text('Type name instead'),
           ),
         );
       }
@@ -95,7 +95,7 @@ Future<void> showAddPersonSheet(BuildContext context, WidgetRef ref) async {
               decoration: InputDecoration(
                 labelText: 'Full Name',
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: t.glassStrong,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
                 ),
@@ -108,7 +108,7 @@ Future<void> showAddPersonSheet(BuildContext context, WidgetRef ref) async {
               decoration: InputDecoration(
                 labelText: 'Phone (optional)',
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: t.glassStrong,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
                 ),
@@ -185,7 +185,7 @@ Future<void> showLedgerEntrySheet(
                 labelText: 'Amount',
                 prefixText: '$symbol ',
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: t.glassStrong,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
                 ),
@@ -197,7 +197,7 @@ Future<void> showLedgerEntrySheet(
               decoration: InputDecoration(
                 labelText: 'Note (optional)',
                 filled: true,
-                fillColor: Colors.white,
+                fillColor: t.glassStrong,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
                 ),
