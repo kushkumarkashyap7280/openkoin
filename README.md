@@ -1,13 +1,14 @@
 # OpenKoin
 
 [![CI](https://github.com/kushkumarkashyap7280/openkoin/actions/workflows/ci.yml/badge.svg)](https://github.com/kushkumarkashyap7280/openkoin/actions/workflows/ci.yml)
-[![Release APK](https://github.com/kushkumarkashyap7280/openkoin/actions/workflows/release.yml/badge.svg)](https://github.com/kushkumarkashyap7280/openkoin/releases/latest)
+[![Release APK](https://github.com/kushkumarkashyap7280/openkoin/actions/workflows/release.yml/badge.svg)](https://github.com/kushkumarkashyap7280/openkoin/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-A2ECC8.svg)](LICENSE)
 
 An **open-source, 100% offline-first** Android expense manager with daily budgets, people ledger, password & fingerprint app lock, optional receipts, and Excel (`.xlsx`) import/export — built with **Flutter (Dart)**.
 
+> **Status:** Early development — initial release  
 > **Latest Release:** [`v0.0.1 (build 1)`](versions/v0.0.1.md) — 2026-12-31 · [All release notes](versions/)  
-> **Download:** [GitHub Releases](https://github.com/kushkumarkashyap7280/openkoin/releases/latest) · [Website](https://kushkumarkashyap7280.github.io/openkoin/)
+> **Links:** [GitHub Releases](https://github.com/kushkumarkashyap7280/openkoin/releases) · [Website](https://kushkumarkashyap7280.github.io/openkoin/)
 
 ## Screenshots
 

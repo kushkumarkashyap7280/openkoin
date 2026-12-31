@@ -1467,14 +1467,14 @@
         <a
           id="navDownloadBtn"
           class="nav-cta nav-cta-desktop"
-          href="https://github.com/kushkumarkashyap7280/openkoin/releases/download/v1.4.0/openkoin-v1.4.0%2B5.apk"
+          href="https://github.com/kushkumarkashyap7280/openkoin/releases"
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 3v12" />
             <path d="m7 10 5 5 5-5" />
             <path d="M5 21h14" />
           </svg>
-          <span id="navDownloadLabel">Download v1.4.0</span>
+          <span id="navDownloadLabel">v0.0.1</span>
         </a>
 
         <details class="mobile-menu" id="mobileMenu">
@@ -1492,8 +1492,8 @@
             <a href="#open-source">Open Source</a>
             <a
               id="mobileDownloadBtn"
-              href="https://github.com/kushkumarkashyap7280/openkoin/releases/download/v1.4.0/openkoin-v1.4.0%2B5.apk"
-            >Download APK</a>
+              href="https://github.com/kushkumarkashyap7280/openkoin/releases"
+            >Releases (v0.0.1)</a>
           </div>
         </details>
       </div>
@@ -1520,14 +1520,14 @@
               <a
                 id="heroDownloadBtn"
                 class="btn btn-primary"
-                href="https://github.com/kushkumarkashyap7280/openkoin/releases/download/v1.4.0/openkoin-v1.4.0%2B5.apk"
+                href="https://github.com/kushkumarkashyap7280/openkoin/releases"
               >
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M12 3v12" />
                   <path d="m7 10 5 5 5-5" />
                   <path d="M5 21h14" />
                 </svg>
-                <span id="heroDownloadLabel">Download APK (v1.4.0)</span>
+                <span id="heroDownloadLabel">Download APK (v0.0.1)</span>
               </a>
               <a
                 class="btn btn-secondary"
@@ -1542,8 +1542,8 @@
             </div>
 
             <div class="hero-meta">
-              <span id="heroMetaVersion">Latest: v1.4.0 (Build 5)</span>
-              <span id="heroMetaSize">APK: 62.7 MB</span>
+              <span id="heroMetaVersion">Initial: v0.0.1 (Build 1)</span>
+              <span id="heroMetaSize">Early Preview</span>
               <span>MIT License</span>
               <span>No account or ads</span>
             </div>
@@ -1951,13 +1951,13 @@
 
           <div class="releases-footer">
             <p id="releasesStatus" class="releases-status">
-              Showing bundled release snapshot while checking GitHub Releases...
+              Initial early version (v0.0.1) — checking GitHub Releases...
             </p>
             <a
               class="chip-link"
               href="https://github.com/kushkumarkashyap7280/openkoin/tree/main/versions"
             >
-              <span>Earlier version notes (v0.1.0 &ndash; v1.1.0)</span>
+              <span>Release notes (versions/)</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M7 17 17 7" /><path d="M7 7h10v10" />
               </svg>
@@ -2215,83 +2215,18 @@
 
         const FALLBACK_RELEASES = [
           {
-            tag_name: "v1.4.0",
-            name: "OpenKoin v1.4.0 (Build 5)",
-            published_at: "2026-12-29T18:30:00Z",
+            tag_name: "v0.0.1",
+            name: "OpenKoin v0.0.1 (Build 1) — Initial Preview",
+            published_at: "2026-12-31T06:30:00Z",
             html_url:
-              "https://github.com/kushkumarkashyap7280/openkoin/releases/tag/v1.4.0",
-            assets: [
-              {
-                name: "openkoin-v1.4.0+5.apk",
-                size: 65714481,
-                browser_download_url:
-                  "https://github.com/kushkumarkashyap7280/openkoin/releases/download/v1.4.0/openkoin-v1.4.0%2B5.apk",
-              },
-            ],
+              "https://github.com/kushkumarkashyap7280/openkoin/releases",
+            assets: [],
             body: [
               "## Added",
-              "- Upgraded Spending Insights with Budget Pace bar, Avg / Day, Safe / Day, Net Saved / Over, and previous-month trend comparison.",
-              "- Real category colors and exact amounts beside percentages in Category Breakdown and Paid By split.",
-              "- Offline Backup (.zip) Mint hero with live DB counts, error handling, Open action, and saved backups list.",
-              "- Confirmation dialog before destructive Excel Replace All imports and release notes preview in App Updates.",
-              "## Changed",
-              "- Unified sidebar active tile highlight with OpenKoin inkStrong palette and updated drawer version to v1.4.0 (Build 5).",
-              "- Replaced remaining sparkle icons with clean geometric icons and switched Add Entry quick chips to Wrap so +1000 never clips.",
-              "- Improved Home hero over-budget wording, FittedBox figure scaling, and filter-empty Clear Filters state.",
-            ].join("\n"),
-          },
-          {
-            tag_name: "v1.3.0",
-            name: "OpenKoin v1.3.0 (Build 4)",
-            published_at: "2026-12-29T17:50:18Z",
-            html_url:
-              "https://github.com/kushkumarkashyap7280/openkoin/releases/tag/v1.3.0",
-            assets: [
-              {
-                name: "openkoin-v1.3.0+4.apk",
-                size: 65714481,
-                browser_download_url:
-                  "https://github.com/kushkumarkashyap7280/openkoin/releases/download/v1.3.0/openkoin-v1.3.0%2B4.apk",
-              },
-            ],
-            body: [
-              "## Added",
-              "- Complete App Lock with salted PBKDF2-HMAC-SHA256 password hashing, cooldown, auto-lock timeout, and Android fingerprint unlock.",
-              "- People History Screen (PersonDetailScreen) with I Gave, I Took, and Settled buttons.",
-              "- Home + Got Money and - Spent quick actions, tappable Get/Owe cards, and tappable weekly strip day dots.",
-              "- Goals + Save Money sheet and Monthly Bills Undo snackbar with starter bill chips.",
-              "## Changed",
-              "- Fresh installs start with zero forced default categories; categories use color + initial badges.",
-              "- Linked-only Receipt Vault with thumbnails, zoom viewer, and PDF open.",
-              "- Plain-English UI polish, modular refactored screens, and CI path filtering for docs/website commits.",
-              "## Fixed",
-              "- BudgetDetailScreen now reads periodTransactionsProvider for accurate Weekly/Custom periods.",
-              "- Fixed singular '1 entry' label and prevented Lock Now from auto-triggering fingerprint immediately.",
-            ].join("\n"),
-          },
-          {
-            tag_name: "v1.2.0",
-            name: "OpenKoin v1.2.0 (Build 3)",
-            published_at: "2026-12-29T13:51:40Z",
-            html_url:
-              "https://github.com/kushkumarkashyap7280/openkoin/releases/tag/v1.2.0",
-            assets: [
-              {
-                name: "openkoin-v1.2.0+3.apk",
-                size: 64497850,
-                browser_download_url:
-                  "https://github.com/kushkumarkashyap7280/openkoin/releases/download/v1.2.0/openkoin-v1.2.0%2B3.apk",
-              },
-            ],
-            body: [
-              "## Added",
-              "- Unified Plan Hub combining Budgets, Goals, and Bills with pill tabs.",
-              "- Quick Split presets (50/30/20, 60/20/20, 40/40/20) and bill-aware daily limit.",
-              "- All Transactions page with infinite scroll, search, filters, and live totals strip.",
-              "- SQLite persistence for budget period (schema v2) and Pastel Pocket Card branding.",
-              "- MIT License, CONTRIBUTING.md, SECURITY.md, and GitHub Actions CI/CD release pipeline.",
-              "## Fixed",
-              "- Eliminated square background flash on Android 12+ cold-start splash screen.",
+              "- Initial early-access baseline of OpenKoin (v0.0.1, Build 1).",
+              "- 100% offline-first expense manager with daily Left Today balance, quick cash/UPI entry, budgets, goals, bills, people ledger, app lock, receipt vault, Excel (.xlsx) import/export, and offline .zip backup.",
+              "## Status",
+              "- Early development version. Tagged GitHub Release APKs will appear here once published.",
             ].join("\n"),
           },
         ];
@@ -2595,13 +2530,19 @@
 
           if (navDownloadBtn) navDownloadBtn.href = latestDownloadUrl;
           if (navDownloadLabel)
-            navDownloadLabel.textContent = `Download ${latest.tag_name}`;
+            navDownloadLabel.textContent = latestApk
+              ? `Download ${latest.tag_name}`
+              : latest.tag_name;
           if (mobileDownloadBtn) mobileDownloadBtn.href = latestDownloadUrl;
           if (heroDownloadBtn) heroDownloadBtn.href = latestDownloadUrl;
           if (heroDownloadLabel)
-            heroDownloadLabel.textContent = `Download APK (${latest.tag_name})`;
+            heroDownloadLabel.textContent = latestApk
+              ? `Download APK (${latest.tag_name})`
+              : `View Releases (${latest.tag_name})`;
           if (heroMetaVersion)
-            heroMetaVersion.textContent = `Latest: ${latest.name || latest.tag_name}`;
+            heroMetaVersion.textContent = latestApk
+              ? `Latest: ${latest.name || latest.tag_name}`
+              : `Initial: ${latest.tag_name} (Early Preview)`;
           if (heroMetaSize && latestSize)
             heroMetaSize.textContent = `APK: ${latestSize}`;
 
@@ -2773,10 +2714,10 @@
           }
         }
 
-        // Render bundled snapshot immediately so content is instant with zero blank state
+        // Render initial baseline snapshot immediately so content is instant with zero blank state
         renderReleases(
           FALLBACK_RELEASES,
-          "Showing bundled release list (v1.4.0, v1.3.0, v1.2.0)."
+          "Initial early version (v0.0.1) — no tagged APK release published yet."
         );
 
         // Refresh live from GitHub Releases API when reachable
