@@ -1,0 +1,65 @@
+name: Release APK
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.47.2"
+          channel: stable
+          cache: true
+
+      - name: Read & verify version from pubspec.yaml
+        id: ver
+        run: |
+          FULL=$(grep '^version:' pubspec.yaml | awk '{print $2}')
+          NAME=$(echo "$FULL" | cut -d'+' -f1)
+          BUILD=$(echo "$FULL" | cut -d'+' -f2)
+          echo "full=$FULL" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
+          test -f "versions/v${NAME}.md" || (echo "Missing versions/v${NAME}.md" && exit 1)
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Static analysis
+        run: flutter analyze
+
+      - name: Automated tests
+        run: flutter test
+
+      - name: Build release Android APK
+        run: flutter build apk --release
+
+      - name: Rename versioned APK
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk \
+             "openkoin-v${{ steps.ver.outputs.full }}.apk"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: "v${{ steps.ver.outputs.name }}"
+          name: "OpenKoin v${{ steps.ver.outputs.name }} (Build ${{ steps.ver.outputs.build }})"
+          body_path: "versions/v${{ steps.ver.outputs.name }}.md"
+          files: "openkoin-v${{ steps.ver.outputs.full }}.apk"

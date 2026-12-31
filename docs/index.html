@@ -1,0 +1,2805 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="OpenKoin — 100% offline-first, open-source Android expense manager with daily limits, people ledger, password and fingerprint app lock, linked receipts, and Excel import/export."
+    />
+    <meta name="theme-color" content="#A2ECC8" />
+    <title>OpenKoin — Offline Expense Manager for Android</title>
+    <link rel="icon" type="image/svg+xml" href="assets/openkoin_logo.svg" />
+    <style>
+      :root {
+        color-scheme: light;
+        --canvas-a: #f6f7fb;
+        --canvas-b: #fafafd;
+        --canvas-c: #f2f5fa;
+        --surface: #ffffff;
+        --surface-soft: #f1f3f8;
+        --text: #0f1115;
+        --muted: #4f5766;
+        --border: rgba(15, 23, 42, 0.1);
+        --border-strong: rgba(15, 23, 42, 0.16);
+        --ink: #0f1115;
+        --ink-hover: #222631;
+        --on-ink: #ffffff;
+        --mint: #a2ecc8;
+        --mint-soft: #e6faf0;
+        --blue: #9eb9ff;
+        --blue-soft: #e9efff;
+        --lilac: #e9a8ff;
+        --lilac-soft: #f9ecff;
+        --orange: #ffa84c;
+        --orange-soft: #fff1e1;
+        --accent: #0284c7;
+        --positive: #059669;
+        --shadow-xs: 0 2px 8px rgba(15, 23, 42, 0.04);
+        --shadow-sm: 0 10px 28px rgba(15, 23, 42, 0.06);
+        --shadow-md: 0 18px 46px rgba(15, 23, 42, 0.1);
+        --shadow-phone: 0 28px 64px -18px rgba(15, 23, 42, 0.28),
+          0 8px 20px -6px rgba(15, 23, 42, 0.12);
+        --radius-card: 26px;
+        --radius-pill: 999px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        background: var(--canvas-a);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          Roboto, "Helvetica Neue", Arial, sans-serif;
+        color: var(--text);
+        line-height: 1.55;
+        background:
+          radial-gradient(46rem 28rem at 8% 0%, rgba(158, 185, 255, 0.24), transparent 64%),
+          radial-gradient(40rem 26rem at 94% 4%, rgba(162, 236, 200, 0.28), transparent 62%),
+          radial-gradient(36rem 24rem at 85% 42%, rgba(233, 168, 255, 0.16), transparent 65%),
+          radial-gradient(34rem 24rem at 12% 72%, rgba(255, 168, 76, 0.14), transparent 65%),
+          linear-gradient(160deg, var(--canvas-a), var(--canvas-b) 48%, var(--canvas-c));
+        overflow-x: clip;
+      }
+
+      img {
+        display: block;
+        max-width: 100%;
+      }
+
+      svg {
+        flex-shrink: 0;
+      }
+
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          monospace;
+        font-size: 0.86em;
+        padding: 0.08em 0.34em;
+        border-radius: 6px;
+        background: rgba(15, 23, 42, 0.07);
+      }
+
+      .install-card code {
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+      }
+
+      .skip-link {
+        position: absolute;
+        left: 1rem;
+        top: 1rem;
+        z-index: 90;
+        padding: 0.65rem 1.1rem;
+        border-radius: var(--radius-pill);
+        background: var(--ink);
+        color: var(--on-ink);
+        font-weight: 700;
+        font-size: 0.9rem;
+        text-decoration: none;
+        transform: translateY(-220%);
+        transition: transform 0.2s ease;
+      }
+
+      .skip-link:focus-visible {
+        transform: translateY(0);
+      }
+
+      :where(a:any-link, button, summary):focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+      }
+
+      .container {
+        width: min(100% - 2rem, 1140px);
+        margin-inline: auto;
+      }
+
+      /* Header */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: rgba(246, 247, 251, 0.84);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .nav-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 66px;
+        padding-block: 0.6rem;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.65rem;
+        color: var(--text);
+        text-decoration: none;
+        font-weight: 800;
+        font-size: 1.12rem;
+        letter-spacing: -0.025em;
+      }
+
+      .brand img {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .nav-links a {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.48rem 0.85rem;
+        border-radius: var(--radius-pill);
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 0.92rem;
+        font-weight: 600;
+        transition: color 0.18s ease, background-color 0.18s ease;
+      }
+
+      .nav-links a:hover {
+        color: var(--text);
+        background: rgba(15, 23, 42, 0.05);
+      }
+
+      .nav-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.54rem 1.05rem;
+        border-radius: var(--radius-pill);
+        background: var(--ink);
+        color: var(--on-ink);
+        font-weight: 700;
+        font-size: 0.88rem;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: background-color 0.18s ease, transform 0.2s ease;
+      }
+
+      .nav-cta:hover {
+        background: var(--ink-hover);
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .nav-cta:hover {
+          transform: translateY(-1px);
+        }
+      }
+
+      .mobile-menu {
+        display: none;
+        position: relative;
+      }
+
+      .mobile-menu summary {
+        list-style: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        cursor: pointer;
+      }
+
+      .mobile-menu summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .mobile-menu-panel {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 0.5rem);
+        min-width: 210px;
+        padding: 0.5rem;
+        border-radius: 20px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-md);
+        display: grid;
+        gap: 0.2rem;
+      }
+
+      .mobile-menu-panel a {
+        padding: 0.65rem 0.9rem;
+        border-radius: 12px;
+        color: var(--text);
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.93rem;
+      }
+
+      .mobile-menu-panel a:hover {
+        background: var(--surface-soft);
+      }
+
+      @media (max-width: 780px) {
+        .nav-links,
+        .nav-cta-desktop {
+          display: none;
+        }
+        .mobile-menu {
+          display: block;
+        }
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 48px;
+        padding: 0.72rem 1.35rem;
+        border-radius: var(--radius-pill);
+        border: 1px solid transparent;
+        font-family: inherit;
+        font-size: 0.96rem;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background-color 0.18s ease, border-color 0.18s ease,
+          box-shadow 0.2s ease, transform 0.2s ease;
+      }
+
+      .btn-primary {
+        background: var(--ink);
+        color: var(--on-ink);
+        box-shadow: 0 8px 20px rgba(15, 17, 21, 0.16);
+      }
+
+      .btn-primary:hover {
+        background: var(--ink-hover);
+        box-shadow: 0 12px 26px rgba(15, 17, 21, 0.22);
+      }
+
+      .btn-secondary {
+        background: var(--surface);
+        color: var(--text);
+        border-color: var(--border-strong);
+        box-shadow: var(--shadow-xs);
+      }
+
+      .btn-secondary:hover {
+        background: var(--surface-soft);
+        border-color: rgba(15, 23, 42, 0.24);
+      }
+
+      .btn-sm {
+        min-height: 40px;
+        padding: 0.48rem 1rem;
+        font-size: 0.87rem;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .btn:hover {
+          transform: translateY(-2px);
+        }
+        .btn:active {
+          transform: translateY(0);
+        }
+      }
+
+      /* Sections */
+      section {
+        padding-block: clamp(3rem, 6vw, 5.25rem);
+      }
+
+      .section-head {
+        max-width: 640px;
+        margin-bottom: 2rem;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.34rem 0.82rem;
+        border-radius: var(--radius-pill);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        box-shadow: var(--shadow-xs);
+      }
+
+      .eyebrow-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--positive);
+      }
+
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+      }
+
+      h2 {
+        font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+        font-weight: 800;
+        margin-top: 0.65rem;
+      }
+
+      .section-lead {
+        margin: 0.75rem 0 0;
+        color: var(--muted);
+        font-size: 1.03rem;
+        max-width: 58ch;
+      }
+
+      /* Hero */
+      .hero {
+        padding-block: clamp(2.4rem, 5vw, 4.5rem) clamp(2.8rem, 5vw, 4.25rem);
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+        align-items: center;
+        gap: clamp(2rem, 5vw, 4rem);
+      }
+
+      .hero h1 {
+        font-size: clamp(2.3rem, 5vw, 3.65rem);
+        font-weight: 800;
+        margin-top: 1.05rem;
+        letter-spacing: -0.04em;
+        line-height: 1.05;
+      }
+
+      .hero-copy {
+        margin: 1.15rem 0 0;
+        font-size: clamp(1.02rem, 1.5vw, 1.16rem);
+        color: var(--muted);
+        max-width: 52ch;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1.75rem;
+      }
+
+      .hero-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 1.25rem;
+        margin-top: 1.15rem;
+        color: var(--muted);
+        font-size: 0.88rem;
+        font-weight: 600;
+      }
+
+      .hero-meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .hero-pills {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.7rem;
+        margin-top: 2rem;
+        max-width: 480px;
+      }
+
+      .mini-stat {
+        padding: 0.9rem 1rem;
+        border-radius: 20px;
+        border: 1px solid rgba(15, 23, 42, 0.06);
+        color: var(--text);
+      }
+
+      .mini-stat strong {
+        display: block;
+        font-size: 1rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .mini-stat span {
+        display: block;
+        margin-top: 0.12rem;
+        font-size: 0.83rem;
+        color: rgba(15, 17, 21, 0.76);
+        font-weight: 600;
+      }
+
+      .pastel-blue {
+        background: var(--blue);
+      }
+      .pastel-mint {
+        background: var(--mint);
+      }
+      .pastel-lilac {
+        background: var(--lilac);
+      }
+      .pastel-orange {
+        background: var(--orange);
+      }
+
+      /* Hero Phone Stage */
+      .hero-stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 1.2rem;
+        position: relative;
+      }
+
+      .stage-backdrop {
+        position: absolute;
+        inset: 4% 8% 12%;
+        border-radius: 42px;
+        background:
+          radial-gradient(circle at 22% 20%, rgba(158, 185, 255, 0.55), transparent 55%),
+          radial-gradient(circle at 80% 30%, rgba(162, 236, 200, 0.6), transparent 58%),
+          radial-gradient(circle at 55% 88%, rgba(233, 168, 255, 0.42), transparent 55%);
+        filter: blur(22px);
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      /* Realistic Phone Frame */
+      .phone-frame {
+        position: relative;
+        z-index: 1;
+        width: min(100%, 296px);
+        padding: 10px;
+        border-radius: 42px;
+        background: linear-gradient(145deg, #272b36, #0f1115 55%, #1d212b);
+        box-shadow: var(--shadow-phone), inset 0 1px 1px rgba(255, 255, 255, 0.24);
+      }
+
+      .phone-frame::before,
+      .phone-frame::after {
+        content: "";
+        position: absolute;
+        right: -3px;
+        width: 3px;
+        border-radius: 0 3px 3px 0;
+        background: #232732;
+      }
+
+      .phone-frame::before {
+        top: 94px;
+        height: 46px;
+      }
+
+      .phone-frame::after {
+        top: 152px;
+        height: 30px;
+      }
+
+      .phone-screen-wrap {
+        position: relative;
+        aspect-ratio: 780 / 1688;
+        border-radius: 33px;
+        overflow: hidden;
+        background: #f6f7fb;
+      }
+
+      .phone-notch {
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #0f1115;
+        z-index: 3;
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.16);
+        pointer-events: none;
+      }
+
+      .phone-home-bar {
+        position: absolute;
+        bottom: 7px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 92px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(15, 17, 21, 0.24);
+        z-index: 3;
+        pointer-events: none;
+      }
+
+      .hero-phone-btn {
+        display: block;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: zoom-in;
+      }
+
+      .hero-phone-btn img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: opacity 0.26s ease;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .hero-phone-frame {
+          animation: heroFloat 6.5s ease-in-out infinite;
+        }
+        .hero-phone-btn img.is-switching {
+          opacity: 0;
+        }
+      }
+
+      @keyframes heroFloat {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-7px);
+        }
+      }
+
+      .screen-switcher {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.4rem;
+        padding: 0.35rem;
+        border-radius: var(--radius-pill);
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .switch-btn {
+        padding: 0.42rem 0.82rem;
+        border-radius: var(--radius-pill);
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font-family: inherit;
+        font-size: 0.82rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background-color 0.18s ease, color 0.18s ease;
+      }
+
+      .switch-btn:hover {
+        color: var(--text);
+      }
+
+      .switch-btn[aria-pressed="true"] {
+        background: var(--ink);
+        color: var(--on-ink);
+      }
+
+      @media (max-width: 900px) {
+        .hero-grid {
+          grid-template-columns: 1fr;
+          text-align: center;
+        }
+        .hero-copy,
+        .hero-pills {
+          margin-inline: auto;
+        }
+        .hero-actions,
+        .hero-meta {
+          justify-content: center;
+        }
+        .hero-pills {
+          text-align: left;
+        }
+      }
+
+      /* Pastel Highlights Bento */
+      .pastel-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1rem;
+      }
+
+      .pastel-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+        padding: 1.5rem;
+        border-radius: var(--radius-card);
+        color: var(--text);
+        border: 1px solid rgba(15, 23, 42, 0.06);
+        box-shadow: var(--shadow-sm);
+        transition: transform 0.24s ease, box-shadow 0.24s ease;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .pastel-card:hover {
+          transform: translateY(-4px);
+          box-shadow: var(--shadow-md);
+        }
+      }
+
+      .pastel-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 14px;
+        background: var(--ink);
+        color: var(--on-ink);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .pastel-card h3 {
+        font-size: 1.2rem;
+        font-weight: 800;
+      }
+
+      .pastel-card p {
+        margin: 0;
+        font-size: 0.94rem;
+        color: rgba(15, 17, 21, 0.82);
+        line-height: 1.5;
+      }
+
+      @media (max-width: 1020px) {
+        .pastel-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 560px) {
+        .pastel-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Screenshots Gallery */
+      .screens-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.35rem;
+      }
+
+      .shot-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.9rem;
+        padding: 1rem 0.8rem 1.15rem;
+        border-radius: 26px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-sm);
+        text-align: center;
+        transition: transform 0.24s ease, box-shadow 0.24s ease,
+          border-color 0.2s ease;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .shot-card:hover {
+          transform: translateY(-4px);
+          box-shadow: var(--shadow-md);
+          border-color: var(--border-strong);
+        }
+      }
+
+      .shot-frame {
+        width: 100%;
+        max-width: 228px;
+        padding: 6px;
+        border-radius: 28px;
+        background: linear-gradient(145deg, #272b36, #0f1115);
+        box-shadow: 0 12px 26px -10px rgba(15, 23, 42, 0.25);
+        position: relative;
+      }
+
+      .faq-list {
+        display: grid;
+        gap: 0.75rem;
+        max-width: 780px;
+      }
+
+      .faq-item {
+        border-radius: 22px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-xs);
+        padding: 1rem 1.25rem;
+      }
+
+      .faq-item summary {
+        cursor: pointer;
+        font-weight: 800;
+        font-size: 0.98rem;
+        color: var(--text);
+        list-style: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .faq-item summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .faq-item summary::after {
+        content: "+";
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--muted);
+        line-height: 1;
+      }
+
+      .faq-item[open] summary::after {
+        content: "−";
+        color: var(--text);
+      }
+
+      .faq-item p {
+        margin: 0.65rem 0 0;
+        font-size: 0.92rem;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .shot-btn {
+        display: block;
+        width: 100%;
+        padding: 0;
+        border: 0;
+        border-radius: 22px;
+        overflow: hidden;
+        background: #f6f7fb;
+        cursor: zoom-in;
+        aspect-ratio: 780 / 1688;
+      }
+
+      .shot-btn img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .shot-meta h3 {
+        font-size: 0.98rem;
+        font-weight: 800;
+      }
+
+      .shot-meta p {
+        margin: 0.25rem 0 0;
+        font-size: 0.82rem;
+        color: var(--muted);
+        line-height: 1.4;
+      }
+
+      @media (max-width: 1080px) {
+        .screens-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 680px) {
+        .screens-grid {
+          display: flex;
+          overflow-x: auto;
+          scroll-snap-type: x mandatory;
+          padding-bottom: 0.75rem;
+          gap: 0.9rem;
+        }
+        .shot-card {
+          flex: 0 0 218px;
+          scroll-snap-align: start;
+        }
+      }
+
+      /* Sidebar Tools + Install */
+      .tools-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+        gap: 1.15rem;
+        align-items: start;
+      }
+
+      .tools-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.9rem;
+      }
+
+      .tool-card {
+        padding: 1.2rem 1.25rem;
+        border-radius: 22px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-xs);
+      }
+
+      .tool-head {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        margin-bottom: 0.45rem;
+      }
+
+      .tool-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 11px;
+        background: var(--surface-soft);
+        color: var(--text);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .tool-card h3 {
+        font-size: 1rem;
+        font-weight: 800;
+      }
+
+      .tool-card p {
+        margin: 0;
+        font-size: 0.9rem;
+        color: var(--muted);
+        line-height: 1.48;
+      }
+
+      .install-card {
+        padding: 1.5rem;
+        border-radius: var(--radius-card);
+        background: var(--ink);
+        color: var(--on-ink);
+        box-shadow: var(--shadow-md);
+      }
+
+      .install-card h3 {
+        font-size: 1.22rem;
+        font-weight: 800;
+      }
+
+      .install-card .install-sub {
+        margin: 0.4rem 0 1.15rem;
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.78);
+      }
+
+      .install-steps {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 0.95rem;
+      }
+
+      .install-steps li {
+        display: grid;
+        grid-template-columns: 28px 1fr;
+        gap: 0.75rem;
+        align-items: start;
+      }
+
+      .step-num {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--mint);
+        color: var(--ink);
+        font-size: 0.82rem;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .install-steps strong {
+        display: block;
+        font-size: 0.94rem;
+      }
+
+      .install-steps li > div > span {
+        display: block;
+        font-size: 0.84rem;
+        color: rgba(255, 255, 255, 0.75);
+        margin-top: 0.12rem;
+      }
+
+      @media (max-width: 940px) {
+        .tools-layout {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 600px) {
+        .tools-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Releases */
+      .latest-card {
+        padding: clamp(1.35rem, 3vw, 2rem);
+        border-radius: 30px;
+        background: linear-gradient(135deg, #e7fbf1 0%, #ffffff 55%, #eef3ff 100%);
+        border: 1px solid rgba(5, 150, 105, 0.22);
+        box-shadow: var(--shadow-md);
+        display: grid;
+        gap: 1.25rem;
+      }
+
+      .latest-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .tag-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.45rem;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.26rem 0.7rem;
+        border-radius: var(--radius-pill);
+        font-size: 0.76rem;
+        font-weight: 800;
+        letter-spacing: 0.01em;
+      }
+
+      .badge-latest {
+        background: var(--mint);
+        color: var(--ink);
+      }
+
+      .badge-tag {
+        background: var(--ink);
+        color: var(--on-ink);
+      }
+
+      .badge-muted {
+        background: var(--surface-soft);
+        color: var(--muted);
+      }
+
+      .latest-title {
+        font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+        font-weight: 800;
+        letter-spacing: -0.025em;
+      }
+
+      .release-meta {
+        margin: 0.35rem 0 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+        font-weight: 500;
+      }
+
+      .latest-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+        align-items: center;
+      }
+
+      .release-list {
+        display: grid;
+        gap: 0.85rem;
+        margin-top: 1.25rem;
+      }
+
+      .release-row {
+        padding: 1.15rem 1.35rem;
+        border-radius: 22px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-xs);
+        display: grid;
+        gap: 0.75rem;
+      }
+
+      .release-row-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+      }
+
+      .release-row-title {
+        font-size: 1.05rem;
+        font-weight: 800;
+        letter-spacing: -0.015em;
+        margin: 0;
+      }
+
+      .release-notes-toggle {
+        border-top: 1px solid var(--border);
+        padding-top: 0.65rem;
+      }
+
+      .release-notes-toggle summary {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        cursor: pointer;
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--text);
+        list-style: none;
+      }
+
+      .release-notes-toggle summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .release-notes-body {
+        margin-top: 0.65rem;
+        padding: 0.9rem 1rem;
+        border-radius: 16px;
+        background: rgba(246, 247, 251, 0.9);
+        border: 1px solid rgba(15, 23, 42, 0.06);
+        font-size: 0.89rem;
+        color: var(--muted);
+      }
+
+      .release-notes-body h4 {
+        margin: 0.75rem 0 0.3rem;
+        font-size: 0.84rem;
+        font-weight: 800;
+        color: var(--text);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .release-notes-body h4:first-child {
+        margin-top: 0;
+      }
+
+      .release-notes-body ul {
+        margin: 0;
+        padding-left: 1.15rem;
+        display: grid;
+        gap: 0.25rem;
+      }
+
+      .releases-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-top: 1.15rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .releases-status {
+        font-size: 0.83rem;
+        color: var(--muted);
+        margin: 0;
+      }
+
+      /* Open Source & Privacy */
+      .oss-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+      }
+
+      .oss-card {
+        padding: 1.45rem;
+        border-radius: var(--radius-card);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow-sm);
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+      }
+
+      .oss-card h3 {
+        font-size: 1.15rem;
+        font-weight: 800;
+      }
+
+      .oss-card p {
+        margin: 0;
+        font-size: 0.92rem;
+        color: var(--muted);
+      }
+
+      .oss-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 0.45rem;
+        font-size: 0.89rem;
+        color: var(--text);
+        font-weight: 500;
+      }
+
+      .oss-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+
+      .oss-list svg {
+        margin-top: 0.2rem;
+        color: var(--positive);
+      }
+
+      .oss-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: auto;
+        padding-top: 0.5rem;
+      }
+
+      .chip-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.42rem 0.82rem;
+        border-radius: var(--radius-pill);
+        background: var(--surface-soft);
+        color: var(--text);
+        font-size: 0.83rem;
+        font-weight: 700;
+        text-decoration: none;
+        border: 1px solid rgba(15, 23, 42, 0.06);
+        transition: background-color 0.16s ease, border-color 0.16s ease;
+      }
+
+      .chip-link:hover {
+        background: var(--mint-soft);
+        border-color: rgba(5, 150, 105, 0.24);
+      }
+
+      @media (max-width: 900px) {
+        .oss-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* Footer */
+      footer {
+        padding-block: 2.2rem 2.8rem;
+        border-top: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.65);
+      }
+
+      .footer-inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      .footer-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+      }
+
+      .footer-brand img {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+      }
+
+      .footer-note {
+        margin: 0.15rem 0 0;
+        font-size: 0.84rem;
+        color: var(--muted);
+      }
+
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.15rem;
+      }
+
+      .footer-links a {
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 0.88rem;
+        font-weight: 600;
+      }
+
+      .footer-links a:hover {
+        color: var(--text);
+      }
+
+      /* Smooth scroll reveal (CSS scroll-driven, visible by default) */
+      @supports (animation-timeline: view()) {
+        @media (prefers-reduced-motion: no-preference) {
+          .reveal {
+            animation: revealUp linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 24%;
+          }
+        }
+      }
+
+      @keyframes revealUp {
+        from {
+          opacity: 0.18;
+          transform: translateY(18px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Native Lightbox Dialog with top-layer animation + fallback */
+      .lightbox {
+        width: min(calc(100% - 2rem), 480px);
+        max-height: calc(100dvh - 2rem);
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 30px;
+        background: var(--surface);
+        color: var(--text);
+        box-shadow: 0 32px 80px rgba(15, 23, 42, 0.34);
+        opacity: 0;
+        transition-property: opacity, transform, display, overlay;
+        transition-duration: 0.28s;
+        transition-timing-function: ease-out;
+        transition-behavior: allow-discrete;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .lightbox {
+          transform: scale(0.94) translateY(8px);
+        }
+      }
+
+      .lightbox[open]:where(:not([data-closing])) {
+        opacity: 1;
+        @starting-style {
+          opacity: 0;
+        }
+        @media (prefers-reduced-motion: no-preference) {
+          transform: scale(1) translateY(0);
+          @starting-style {
+            transform: scale(0.94) translateY(8px);
+          }
+        }
+      }
+
+      .lightbox::backdrop {
+        background-color: rgba(15, 17, 21, 0);
+        backdrop-filter: blur(0px);
+        transition-property: background-color, backdrop-filter, display, overlay;
+        transition-duration: 0.28s;
+        transition-timing-function: ease-out;
+        transition-behavior: allow-discrete;
+      }
+
+      .lightbox[open]:where(:not([data-closing]))::backdrop {
+        background-color: rgba(15, 17, 21, 0.64);
+        backdrop-filter: blur(4px);
+        @starting-style {
+          background-color: rgba(15, 17, 21, 0);
+          backdrop-filter: blur(0px);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .lightbox,
+        .lightbox::backdrop {
+          transition-duration: 0.1s;
+        }
+      }
+
+      .lightbox-inner {
+        display: grid;
+        gap: 0.85rem;
+        padding: 1rem 1rem 1.2rem;
+      }
+
+      .lightbox-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding-inline: 0.25rem;
+      }
+
+      .lightbox-title {
+        font-size: 1rem;
+        font-weight: 800;
+        margin: 0;
+      }
+
+      .lightbox-controls {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .icon-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 1px solid var(--border);
+        background: var(--surface-soft);
+        color: var(--text);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background-color 0.16s ease;
+      }
+
+      .icon-btn:hover {
+        background: #e4e8f0;
+      }
+
+      .lightbox-img-wrap {
+        border-radius: 22px;
+        overflow: hidden;
+        background: var(--canvas-a);
+        border: 1px solid var(--border);
+        max-height: 70dvh;
+        display: flex;
+        justify-content: center;
+      }
+
+      .lightbox-img-wrap img {
+        max-height: 70dvh;
+        width: auto;
+        object-fit: contain;
+      }
+
+      .lightbox-caption {
+        margin: 0;
+        font-size: 0.9rem;
+        color: var(--muted);
+        text-align: center;
+        padding-inline: 0.4rem;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="container nav-inner">
+        <a class="brand" href="#top">
+          <img
+            src="assets/openkoin_logo.svg"
+            alt=""
+            width="34"
+            height="34"
+          />
+          <span>OpenKoin</span>
+        </a>
+
+        <nav aria-label="Primary">
+          <ul class="nav-links">
+            <li><a href="#screens">Screens</a></li>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#releases">Releases</a></li>
+            <li><a href="#open-source">Open Source</a></li>
+          </ul>
+        </nav>
+
+        <a
+          id="navDownloadBtn"
+          class="nav-cta nav-cta-desktop"
+          href="https://github.com/kushkumarkashyap7280/openkoin/releases/download/v1.4.0/openkoin-v1.4.0%2B5.apk"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M5 21h14" />
+          </svg>
+          <span id="navDownloadLabel">Download v1.4.0</span>
+        </a>
+
+        <details class="mobile-menu" id="mobileMenu">
+          <summary aria-label="Open menu">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <path d="M4 7h16" />
+              <path d="M4 12h16" />
+              <path d="M4 17h16" />
+            </svg>
+          </summary>
+          <div class="mobile-menu-panel">
+            <a href="#screens">Screens</a>
+            <a href="#features">Features</a>
+            <a href="#releases">Releases</a>
+            <a href="#open-source">Open Source</a>
+            <a
+              id="mobileDownloadBtn"
+              href="https://github.com/kushkumarkashyap7280/openkoin/releases/download/v1.4.0/openkoin-v1.4.0%2B5.apk"
+            >Download APK</a>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- HERO -->
+      <section id="top" class="hero">
+        <div class="container hero-grid">
+          <div>
+            <span class="eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              100% Offline &middot; Open Source &middot; Android
+            </span>
+            <h1>Track every rupee without giving up your privacy.</h1>
+            <p class="hero-copy">
+              OpenKoin is a calm, plain-English expense manager that lives
+              entirely on your phone. See what is left to spend today, log cash
+              or UPI in seconds, track people balances, and lock the app with
+              your password or fingerprint.
+            </p>
+
+            <div class="hero-actions">
+              <a
+                id="heroDownloadBtn"
+                class="btn btn-primary"
+                href="https://github.com/kushkumarkashyap7280/openkoin/releases/download/v1.4.0/openkoin-v1.4.0%2B5.apk"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3v12" />
+                  <path d="m7 10 5 5 5-5" />
+                  <path d="M5 21h14" />
+                </svg>
+                <span id="heroDownloadLabel">Download APK (v1.4.0)</span>
+              </a>
+              <a
+                class="btn btn-secondary"
+                href="https://github.com/kushkumarkashyap7280/openkoin"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+                  <path d="M9 18c-4.51 2-5-2-7-2" />
+                </svg>
+                <span>Source on GitHub</span>
+              </a>
+            </div>
+
+            <div class="hero-meta">
+              <span id="heroMetaVersion">Latest: v1.4.0 (Build 5)</span>
+              <span id="heroMetaSize">APK: 62.7 MB</span>
+              <span>MIT License</span>
+              <span>No account or ads</span>
+            </div>
+
+            <div class="hero-pills" aria-label="Key guarantees">
+              <div class="mini-stat pastel-mint">
+                <strong>Offline by default</strong>
+                <span>All data stays in local SQLite on your device.</span>
+              </div>
+              <div class="mini-stat pastel-blue">
+                <strong>Left Today limit</strong>
+                <span>Unpaid monthly bills are reserved automatically.</span>
+              </div>
+              <div class="mini-stat pastel-orange">
+                <strong>People Ledger</strong>
+                <span>I Gave, I Took, and Settled with full history.</span>
+              </div>
+              <div class="mini-stat pastel-lilac">
+                <strong>Password + Fingerprint</strong>
+                <span>Salted PBKDF2 hash and biometric unlock.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-stage">
+            <div class="stage-backdrop" aria-hidden="true"></div>
+            <div class="phone-frame hero-phone-frame">
+              <div class="phone-screen-wrap">
+                <div class="phone-notch" aria-hidden="true"></div>
+                <button
+                  type="button"
+                  id="heroPhoneOpen"
+                  class="hero-phone-btn"
+                  aria-label="Inspect Home screenshot full size"
+                >
+                  <img
+                    id="heroPhoneImg"
+                    src="screenshots/home.png"
+                    alt="OpenKoin Home screen showing Left Today daily limit, Got Money and Spent buttons, weekly strip, and recent entries"
+                    width="780"
+                    height="1688"
+                    fetchpriority="high"
+                  />
+                </button>
+                <div class="phone-home-bar" aria-hidden="true"></div>
+              </div>
+            </div>
+
+            <div
+              class="screen-switcher"
+              role="group"
+              aria-label="Preview OpenKoin screens"
+            >
+              <button type="button" class="switch-btn" data-index="0" aria-pressed="true">Home</button>
+              <button type="button" class="switch-btn" data-index="1" aria-pressed="false">Add</button>
+              <button type="button" class="switch-btn" data-index="2" aria-pressed="false">Plan</button>
+              <button type="button" class="switch-btn" data-index="3" aria-pressed="false">People</button>
+              <button type="button" class="switch-btn" data-index="4" aria-pressed="false">Stats</button>
+              <button type="button" class="switch-btn" data-index="5" aria-pressed="false">Lock</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CORE PASTEL CARDS -->
+      <section aria-labelledby="pillars-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="eyebrow">Built for daily use</span>
+            <h2 id="pillars-title">Simple screens up front. Power tools in the sidebar.</h2>
+            <p class="section-lead">
+              Every screen uses plain English and clear pastel cards matched to
+              the OpenKoin Android app. No clutter, no forced categories, and no
+              internet required.
+            </p>
+          </div>
+
+          <div class="pastel-grid reveal">
+            <article class="pastel-card pastel-blue">
+              <div class="pastel-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 10.5 12 3l9 7.5" />
+                  <path d="M5 9.5V20h14V9.5" />
+                  <path d="M9 20v-6h6v6" />
+                </svg>
+              </div>
+              <h3>Daily Home</h3>
+              <p>
+                Shows <strong>Left Today</strong> after reserving unpaid monthly
+                bills. Tap <strong>+ Got Money</strong> or
+                <strong>&minus; Spent</strong> right on the main card, or check
+                any day in the weekly strip.
+              </p>
+            </article>
+
+            <article class="pastel-card pastel-orange">
+              <div class="pastel-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 5v14" />
+                  <path d="M5 12h14" />
+                </svg>
+              </div>
+              <h3>Fast Entry</h3>
+              <p>
+                Autofocused amount box with quick
+                <strong>+20 / +50 / +100 / +200 / +500 / +1000</strong> chips,
+                inline math like <code>120+45</code>, Cash and UPI buttons
+                first, and an optional linked receipt.
+              </p>
+            </article>
+
+            <article class="pastel-card pastel-lilac">
+              <div class="pastel-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="16" rx="3" />
+                  <path d="M3 10h18" />
+                  <path d="M9 10v10" />
+                </svg>
+              </div>
+              <h3>Plan Hub</h3>
+              <p>
+                Start clean with zero forced categories. Name your own with a
+                color circle badge, split money via
+                <strong>50/30/20</strong> presets, track Savings Goals, and mark
+                Monthly Bills paid with Undo.
+              </p>
+            </article>
+
+            <article class="pastel-card pastel-mint">
+              <div class="pastel-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="11" width="16" height="10" rx="2.5" />
+                  <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                </svg>
+              </div>
+              <h3>People &amp; App Lock</h3>
+              <p>
+                Tap any person for their full ledger with
+                <strong>I Gave</strong>, <strong>I Took</strong>, and
+                <strong>Settled</strong> actions. Protect OpenKoin with a local
+                PBKDF2 password, cooldown, and fingerprint unlock.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCREENSHOTS -->
+      <section id="screens" aria-labelledby="screens-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="eyebrow">Real app screenshots</span>
+            <h2 id="screens-title">See OpenKoin before you install.</h2>
+            <p class="section-lead">
+              Captured directly from the Flutter app UI. Click any phone frame
+              to view full size.
+            </p>
+          </div>
+
+          <div class="screens-grid reveal">
+            <article class="shot-card">
+              <div class="shot-frame">
+                <button type="button" class="shot-btn" data-index="0" aria-label="View Home screenshot full size">
+                  <img src="screenshots/home.png" alt="OpenKoin Home screen" width="780" height="1688" loading="lazy" />
+                </button>
+              </div>
+              <div class="shot-meta">
+                <h3>Home</h3>
+                <p>Left Today hero, quick Got Money &amp; Spent actions, weekly strip.</p>
+              </div>
+            </article>
+
+            <article class="shot-card">
+              <div class="shot-frame">
+                <button type="button" class="shot-btn" data-index="1" aria-label="View Add Entry screenshot full size">
+                  <img src="screenshots/quick_add.png" alt="OpenKoin Add Entry screen" width="780" height="1688" loading="lazy" />
+                </button>
+              </div>
+              <div class="shot-meta">
+                <h3>Add Entry</h3>
+                <p>Fast Cash or UPI logging with amount chips and inline math.</p>
+              </div>
+            </article>
+
+            <article class="shot-card">
+              <div class="shot-frame">
+                <button type="button" class="shot-btn" data-index="2" aria-label="View Plan Hub screenshot full size">
+                  <img src="screenshots/plan.png" alt="OpenKoin Plan Hub screen" width="780" height="1688" loading="lazy" />
+                </button>
+              </div>
+              <div class="shot-meta">
+                <h3>Plan Hub</h3>
+                <p>Budgets, Auto-Split presets, Savings Goals, and Monthly Bills.</p>
+              </div>
+            </article>
+
+            <article class="shot-card">
+              <div class="shot-frame">
+                <button type="button" class="shot-btn" data-index="3" aria-label="View People Ledger screenshot full size">
+                  <img src="screenshots/people.png" alt="OpenKoin People Ledger screen" width="780" height="1688" loading="lazy" />
+                </button>
+              </div>
+              <div class="shot-meta">
+                <h3>People Ledger</h3>
+                <p>Clear summary of who owes you and who you owe, with history.</p>
+              </div>
+            </article>
+
+            <article class="shot-card">
+              <div class="shot-frame">
+                <button type="button" class="shot-btn" data-index="4" aria-label="View Spending Insights screenshot full size">
+                  <img src="screenshots/stats.png" alt="OpenKoin Spending Insights screen with budget pace, category colors, and month-over-month trend" width="780" height="1688" loading="lazy" />
+                </button>
+              </div>
+              <div class="shot-meta">
+                <h3>Spending Insights</h3>
+                <p>Budget pace, real category colors, payment split, and monthly trend.</p>
+              </div>
+            </article>
+
+            <article class="shot-card">
+              <div class="shot-frame">
+                <button type="button" class="shot-btn" data-index="5" aria-label="View App Lock screenshot full size">
+                  <img src="screenshots/app_lock.png" alt="OpenKoin App Lock screen" width="780" height="1688" loading="lazy" />
+                </button>
+              </div>
+              <div class="shot-meta">
+                <h3>App Lock</h3>
+                <p>Local password/PIN unlock with optional Android fingerprint.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SIDEBAR TOOLS & INSTALL -->
+      <section id="features" aria-labelledby="features-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="eyebrow">Sidebar tools &amp; install</span>
+            <h2 id="features-title">Everything extra stays neatly out of the way.</h2>
+            <p class="section-lead">
+              The bottom bar stays focused on Home, Plan, +, and People. Open
+              the sidebar when you need reports, receipts, Excel sync, or
+              offline backups.
+            </p>
+          </div>
+
+          <div class="tools-layout reveal">
+            <div class="tools-grid">
+              <article class="tool-card">
+                <div class="tool-head">
+                  <span class="tool-icon" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M8 6h13" /><path d="M8 12h13" /><path d="M8 18h13" />
+                      <path d="M3 6h.01" /><path d="M3 12h.01" /><path d="M3 18h.01" />
+                    </svg>
+                  </span>
+                  <h3>All Transactions</h3>
+                </div>
+                <p>
+                  Infinite-scroll history with search, date filters (Today, This
+                  Week, This Month), type and payment filters, and live totals.
+                </p>
+              </article>
+
+              <article class="tool-card">
+                <div class="tool-head">
+                  <span class="tool-icon" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M3 3v18h18" />
+                      <path d="M7 16v-5" />
+                      <path d="M12 16V8" />
+                      <path d="M17 16v-3" />
+                    </svg>
+                  </span>
+                  <h3>Spending Insights</h3>
+                </div>
+                <p>
+                  Category breakdowns, payment mode split, and month-over-month
+                  trends drawn locally with charts.
+                </p>
+              </article>
+
+              <article class="tool-card">
+                <div class="tool-head">
+                  <span class="tool-icon" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                    </svg>
+                  </span>
+                  <h3>Linked Receipt Vault</h3>
+                </div>
+                <p>
+                  Lists only optional receipts attached to real entries, with
+                  thumbnails, zoom viewer, PDF open, and link to parent entry.
+                </p>
+              </article>
+
+              <article class="tool-card">
+                <div class="tool-head">
+                  <span class="tool-icon" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="3" width="18" height="18" rx="2" />
+                      <path d="M3 9h18" /><path d="M3 15h18" /><path d="M9 3v18" />
+                    </svg>
+                  </span>
+                  <h3>Excel Import / Export</h3>
+                </div>
+                <p>
+                  Strict multi-sheet <code>.xlsx</code> schema with header
+                  checks, row-level errors, duplicate detection, and Merge or
+                  Replace import.
+                </p>
+              </article>
+
+              <article class="tool-card">
+                <div class="tool-head">
+                  <span class="tool-icon" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="2" y="4" width="20" height="5" rx="1.5" />
+                      <path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9" />
+                      <path d="M10 13h4" />
+                    </svg>
+                  </span>
+                  <h3>Offline Backup Export</h3>
+                </div>
+                <p>
+                  Create a local <code>.zip</code> backup containing your
+                  exported data and attached receipt files to keep safe.
+                </p>
+              </article>
+
+              <article class="tool-card">
+                <div class="tool-head">
+                  <span class="tool-icon" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+                      <path d="M21 3v5h-5" />
+                    </svg>
+                  </span>
+                  <h3>Optional Update Check</h3>
+                </div>
+                <p>
+                  The only network feature in OpenKoin. Runs only when you tap
+                  it inside the sidebar to check GitHub Releases for a newer
+                  APK.
+                </p>
+              </article>
+            </div>
+
+            <aside class="install-card" aria-label="Android install guide">
+              <h3>Install on Android</h3>
+              <p class="install-sub">
+                Direct signed APK from GitHub Releases. No Play Store account
+                needed.
+              </p>
+              <ol class="install-steps">
+                <li>
+                  <span class="step-num">1</span>
+                  <div>
+                    <strong>Download the APK</strong>
+                    <span>Grab the latest <code>openkoin-v*.apk</code> from the button above or Releases below.</span>
+                  </div>
+                </li>
+                <li>
+                  <span class="step-num">2</span>
+                  <div>
+                    <strong>Allow app install</strong>
+                    <span>Open the downloaded file and allow installs from your browser or Files app if prompted.</span>
+                  </div>
+                </li>
+                <li>
+                  <span class="step-num">3</span>
+                  <div>
+                    <strong>Set up offline</strong>
+                    <span>Choose your budget period, currency, and optional App Lock. Everything stays on your phone.</span>
+                  </div>
+                </li>
+              </ol>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- RELEASES -->
+      <section id="releases" aria-labelledby="releases-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="eyebrow">Downloads &amp; changelog</span>
+            <h2 id="releases-title">Latest release and all published builds.</h2>
+            <p class="section-lead">
+              Every app version is built automatically from a tagged commit on
+              GitHub Actions and attached as a versioned APK.
+            </p>
+          </div>
+
+          <div id="latestReleaseContainer" class="reveal" aria-live="polite"></div>
+
+          <div
+            id="allReleasesList"
+            class="release-list reveal"
+            aria-label="All published GitHub releases"
+          ></div>
+
+          <div class="releases-footer">
+            <p id="releasesStatus" class="releases-status">
+              Showing bundled release snapshot while checking GitHub Releases...
+            </p>
+            <a
+              class="chip-link"
+              href="https://github.com/kushkumarkashyap7280/openkoin/tree/main/versions"
+            >
+              <span>Earlier version notes (v0.1.0 &ndash; v1.1.0)</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7" /><path d="M7 7h10v10" />
+              </svg>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- OPEN SOURCE & PRIVACY -->
+      <section id="open-source" aria-labelledby="oss-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="eyebrow">Open source &amp; privacy</span>
+            <h2 id="oss-title">Transparent code. Zero hidden services.</h2>
+            <p class="section-lead">
+              OpenKoin is free and MIT-licensed. You can inspect every line of
+              code, verify how passwords and data are stored, and build the APK
+              yourself.
+            </p>
+          </div>
+
+          <div class="oss-grid reveal">
+            <article class="oss-card">
+              <h3>Privacy &amp; Security</h3>
+              <p>
+                Built so your personal money records never leave your phone
+                unless you export them yourself.
+              </p>
+              <ul class="oss-list">
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <span>Local SQLite storage via Drift — zero cloud sync.</span>
+                </li>
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <span>Receipts stored in private app storage.</span>
+                </li>
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <span>Salted PBKDF2-HMAC-SHA256 hash (12,000 iterations) with brute-force cooldown.</span>
+                </li>
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <span>No analytics SDKs, no telemetry, no login screen.</span>
+                </li>
+              </ul>
+              <div class="oss-links">
+                <a class="chip-link" href="https://github.com/kushkumarkashyap7280/openkoin/blob/main/SECURITY.md">
+                  Security Policy
+                </a>
+              </div>
+            </article>
+
+            <article class="oss-card">
+              <h3>MIT Open Source</h3>
+              <p>
+                OpenKoin is published under the MIT License on GitHub. Bug
+                reports, ideas, and pull requests are welcome.
+              </p>
+              <ul class="oss-list">
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <span>Built with Flutter, Dart, Riverpod, and Drift.</span>
+                </li>
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <span>Documented Excel schema and modular feature folders.</span>
+                </li>
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <span>Free to fork, audit, and run offline forever.</span>
+                </li>
+              </ul>
+              <div class="oss-links">
+                <a class="chip-link" href="https://github.com/kushkumarkashyap7280/openkoin">Repository</a>
+                <a class="chip-link" href="https://github.com/kushkumarkashyap7280/openkoin/blob/main/LICENSE">MIT License</a>
+                <a class="chip-link" href="https://github.com/kushkumarkashyap7280/openkoin/blob/main/CONTRIBUTING.md">Contributing</a>
+              </div>
+            </article>
+
+            <article class="oss-card">
+              <h3>Automated Verification</h3>
+              <p>
+                Every app change is checked before shipping, and only tagged app
+                releases publish a new APK.
+              </p>
+              <ul class="oss-list">
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <span><code>flutter analyze</code> and <code>flutter test</code> run on app-code changes.</span>
+                </li>
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <span>Docs and website updates skip redundant Flutter test runs.</span>
+                </li>
+                <li>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                  <span>Versioned release notes preserved in <code>versions/</code>.</span>
+                </li>
+              </ul>
+              <div class="oss-links">
+                <a class="chip-link" href="https://github.com/kushkumarkashyap7280/openkoin/actions">CI Workflows</a>
+                <a class="chip-link" href="https://github.com/kushkumarkashyap7280/openkoin/issues">Report an Issue</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+      <!-- FAQ -->
+      <section id="faq" aria-labelledby="faq-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <span class="eyebrow">Quick answers</span>
+            <h2 id="faq-title">Frequently asked questions.</h2>
+          </div>
+
+          <div class="faq-list reveal">
+            <details class="faq-item">
+              <summary>Does OpenKoin read my bank SMS or connect to my bank?</summary>
+              <p>
+                No. OpenKoin never reads SMS, never connects to bank accounts,
+                and never requires a login. Every entry is logged manually on
+                your phone so your financial data stays private.
+              </p>
+            </details>
+
+            <details class="faq-item">
+              <summary>Can I use OpenKoin completely without internet?</summary>
+              <p>
+                Yes. All core features — daily limits, categories, goals, bills,
+                people ledger, insights, receipt vault, Excel import/export,
+                offline <code>.zip</code> backup creation, and App Lock — work
+                100% offline. The only optional network action is tapping
+                <strong>Check for Updates</strong> inside the sidebar.
+              </p>
+            </details>
+
+            <details class="faq-item">
+              <summary>How is my App Lock password protected?</summary>
+              <p>
+                Passwords are stored locally using salted PBKDF2-HMAC-SHA256
+                (12,000 iterations) with brute-force cooldown after repeated
+                wrong attempts and optional Android fingerprint unlock.
+              </p>
+            </details>
+
+            <details class="faq-item">
+              <summary>How do I back up or move my records?</summary>
+              <p>
+                Use <strong>Excel Import / Export</strong> in the sidebar to
+                export a multi-sheet <code>.xlsx</code> workbook (and re-import
+                with validation, duplicate checks, and Merge or Replace), or use
+                <strong>Offline Backup</strong> to save a local
+                <code>.zip</code> archive with your workbook, manifest, and
+                linked receipt files.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <img src="assets/openkoin_logo.svg" alt="" width="28" height="28" />
+          <div>
+            <strong>OpenKoin</strong>
+            <p class="footer-note">
+              100% offline expense manager for Android &middot; MIT License
+            </p>
+          </div>
+        </div>
+
+        <nav class="footer-links" aria-label="Footer">
+          <a href="https://github.com/kushkumarkashyap7280/openkoin">Source</a>
+          <a href="https://github.com/kushkumarkashyap7280/openkoin/releases">Releases</a>
+          <a href="https://github.com/kushkumarkashyap7280/openkoin/tree/main/versions">Versions</a>
+          <a href="https://github.com/kushkumarkashyap7280/openkoin/blob/main/CONTRIBUTING.md">Contributing</a>
+          <a href="https://github.com/kushkumarkashyap7280/openkoin/blob/main/SECURITY.md">Security</a>
+        </nav>
+      </div>
+    </footer>
+
+    <!-- Screenshot Lightbox -->
+    <dialog id="lightbox" class="lightbox" closedby="any" aria-labelledby="lightboxTitle">
+      <div class="lightbox-inner">
+        <div class="lightbox-bar">
+          <h3 id="lightboxTitle" class="lightbox-title">Home</h3>
+          <div class="lightbox-controls">
+            <button type="button" id="lightboxPrev" class="icon-btn" aria-label="Previous screenshot">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </button>
+            <button type="button" id="lightboxNext" class="icon-btn" aria-label="Next screenshot">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6" />
+              </svg>
+            </button>
+            <button type="button" id="lightboxClose" class="icon-btn" aria-label="Close preview">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                <path d="M18 6 6 18" /><path d="m6 6 12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="lightbox-img-wrap">
+          <img id="lightboxImg" src="screenshots/home.png" alt="" width="780" height="1688" />
+        </div>
+        <p id="lightboxCaption" class="lightbox-caption"></p>
+      </div>
+    </dialog>
+
+    <script>
+      (() => {
+        const SCREENS = [
+          {
+            src: "screenshots/home.png",
+            title: "Home",
+            caption:
+              "Left Today daily limit (auto-reserves unpaid monthly bills), + Got Money and - Spent actions, tappable weekly strip, and recent entries.",
+          },
+          {
+            src: "screenshots/quick_add.png",
+            title: "Add Entry",
+            caption:
+              "Autofocused amount input, quick +20 to +1000 chips, inline math like 120+45, Cash and UPI buttons first, and optional linked receipt.",
+          },
+          {
+            src: "screenshots/plan.png",
+            title: "Plan Hub",
+            caption:
+              "Budgets, Auto-Split presets (50/30/20, 60/20/20, 40/40/20), Savings Goals, and Monthly Bills with Undo in one place.",
+          },
+          {
+            src: "screenshots/people.png",
+            title: "People Ledger",
+            caption:
+              "Clear balances for money you'll get and owe, with per-person entry history and I Gave, I Took, and Settled buttons.",
+          },
+          {
+            src: "screenshots/stats.png",
+            title: "Spending Insights",
+            caption:
+              "Spent vs Got Money cards, Budget Pace bar, daily average, safe daily limit, net saved, month-over-month trend, real category colors, and Paid By split.",
+          },
+          {
+            src: "screenshots/app_lock.png",
+            title: "App Lock",
+            caption:
+              "Offline password/PIN protection hashed with salted PBKDF2-HMAC-SHA256, brute-force cooldown, auto-lock timer, and Android fingerprint unlock.",
+          },
+        ];
+
+        const FALLBACK_RELEASES = [
+          {
+            tag_name: "v1.4.0",
+            name: "OpenKoin v1.4.0 (Build 5)",
+            published_at: "2026-12-29T18:30:00Z",
+            html_url:
+              "https://github.com/kushkumarkashyap7280/openkoin/releases/tag/v1.4.0",
+            assets: [
+              {
+                name: "openkoin-v1.4.0+5.apk",
+                size: 65714481,
+                browser_download_url:
+                  "https://github.com/kushkumarkashyap7280/openkoin/releases/download/v1.4.0/openkoin-v1.4.0%2B5.apk",
+              },
+            ],
+            body: [
+              "## Added",
+              "- Upgraded Spending Insights with Budget Pace bar, Avg / Day, Safe / Day, Net Saved / Over, and previous-month trend comparison.",
+              "- Real category colors and exact amounts beside percentages in Category Breakdown and Paid By split.",
+              "- Offline Backup (.zip) Mint hero with live DB counts, error handling, Open action, and saved backups list.",
+              "- Confirmation dialog before destructive Excel Replace All imports and release notes preview in App Updates.",
+              "## Changed",
+              "- Unified sidebar active tile highlight with OpenKoin inkStrong palette and updated drawer version to v1.4.0 (Build 5).",
+              "- Replaced remaining sparkle icons with clean geometric icons and switched Add Entry quick chips to Wrap so +1000 never clips.",
+              "- Improved Home hero over-budget wording, FittedBox figure scaling, and filter-empty Clear Filters state.",
+            ].join("\n"),
+          },
+          {
+            tag_name: "v1.3.0",
+            name: "OpenKoin v1.3.0 (Build 4)",
+            published_at: "2026-12-29T17:50:18Z",
+            html_url:
+              "https://github.com/kushkumarkashyap7280/openkoin/releases/tag/v1.3.0",
+            assets: [
+              {
+                name: "openkoin-v1.3.0+4.apk",
+                size: 65714481,
+                browser_download_url:
+                  "https://github.com/kushkumarkashyap7280/openkoin/releases/download/v1.3.0/openkoin-v1.3.0%2B4.apk",
+              },
+            ],
+            body: [
+              "## Added",
+              "- Complete App Lock with salted PBKDF2-HMAC-SHA256 password hashing, cooldown, auto-lock timeout, and Android fingerprint unlock.",
+              "- People History Screen (PersonDetailScreen) with I Gave, I Took, and Settled buttons.",
+              "- Home + Got Money and - Spent quick actions, tappable Get/Owe cards, and tappable weekly strip day dots.",
+              "- Goals + Save Money sheet and Monthly Bills Undo snackbar with starter bill chips.",
+              "## Changed",
+              "- Fresh installs start with zero forced default categories; categories use color + initial badges.",
+              "- Linked-only Receipt Vault with thumbnails, zoom viewer, and PDF open.",
+              "- Plain-English UI polish, modular refactored screens, and CI path filtering for docs/website commits.",
+              "## Fixed",
+              "- BudgetDetailScreen now reads periodTransactionsProvider for accurate Weekly/Custom periods.",
+              "- Fixed singular '1 entry' label and prevented Lock Now from auto-triggering fingerprint immediately.",
+            ].join("\n"),
+          },
+          {
+            tag_name: "v1.2.0",
+            name: "OpenKoin v1.2.0 (Build 3)",
+            published_at: "2026-12-29T13:51:40Z",
+            html_url:
+              "https://github.com/kushkumarkashyap7280/openkoin/releases/tag/v1.2.0",
+            assets: [
+              {
+                name: "openkoin-v1.2.0+3.apk",
+                size: 64497850,
+                browser_download_url:
+                  "https://github.com/kushkumarkashyap7280/openkoin/releases/download/v1.2.0/openkoin-v1.2.0%2B3.apk",
+              },
+            ],
+            body: [
+              "## Added",
+              "- Unified Plan Hub combining Budgets, Goals, and Bills with pill tabs.",
+              "- Quick Split presets (50/30/20, 60/20/20, 40/40/20) and bill-aware daily limit.",
+              "- All Transactions page with infinite scroll, search, filters, and live totals strip.",
+              "- SQLite persistence for budget period (schema v2) and Pastel Pocket Card branding.",
+              "- MIT License, CONTRIBUTING.md, SECURITY.md, and GitHub Actions CI/CD release pipeline.",
+              "## Fixed",
+              "- Eliminated square background flash on Android 12+ cold-start splash screen.",
+            ].join("\n"),
+          },
+        ];
+
+        // Mobile menu auto-close on anchor click
+        const mobileMenu = document.getElementById("mobileMenu");
+        if (mobileMenu) {
+          mobileMenu.querySelectorAll("a").forEach((link) => {
+            link.addEventListener("click", () => {
+              mobileMenu.open = false;
+            });
+          });
+        }
+
+        // Hero phone frame interactive screen switcher
+        const heroPhoneImg = document.getElementById("heroPhoneImg");
+        const heroPhoneOpen = document.getElementById("heroPhoneOpen");
+        const switchBtns = Array.from(document.querySelectorAll(".switch-btn"));
+        let activeHeroIndex = 0;
+
+        function setHeroScreen(index) {
+          const item = SCREENS[index];
+          if (!item || !heroPhoneImg) return;
+          activeHeroIndex = index;
+          switchBtns.forEach((btn) => {
+            btn.setAttribute(
+              "aria-pressed",
+              String(Number(btn.dataset.index) === index)
+            );
+          });
+          if (heroPhoneOpen) {
+            heroPhoneOpen.setAttribute(
+              "aria-label",
+              `Inspect ${item.title} screenshot full size`
+            );
+          }
+
+          const reduced = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+          ).matches;
+          if (reduced) {
+            heroPhoneImg.src = item.src;
+            heroPhoneImg.alt = `OpenKoin ${item.title} screen`;
+            return;
+          }
+          heroPhoneImg.classList.add("is-switching");
+          window.setTimeout(() => {
+            heroPhoneImg.src = item.src;
+            heroPhoneImg.alt = `OpenKoin ${item.title} screen`;
+            heroPhoneImg.classList.remove("is-switching");
+          }, 130);
+        }
+
+        switchBtns.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            setHeroScreen(Number(btn.dataset.index));
+          });
+        });
+
+        // Lightbox dialog with top-layer exit fallback
+        const dialog = document.getElementById("lightbox");
+        const lightboxImg = document.getElementById("lightboxImg");
+        const lightboxTitle = document.getElementById("lightboxTitle");
+        const lightboxCaption = document.getElementById("lightboxCaption");
+        const lightboxPrev = document.getElementById("lightboxPrev");
+        const lightboxNext = document.getElementById("lightboxNext");
+        const lightboxClose = document.getElementById("lightboxClose");
+        let lightboxIndex = 0;
+
+        let supportsDisplayTransition;
+        function canTransitionDisplay() {
+          if (supportsDisplayTransition !== undefined) {
+            return supportsDisplayTransition;
+          }
+          if (
+            !window.CSS?.supports?.("transition-behavior", "allow-discrete") ||
+            !document.body
+          ) {
+            return false;
+          }
+          const probe = document.createElement("div");
+          probe.style.cssText =
+            "transition: display 1s allow-discrete !important; display: block;";
+          document.body.appendChild(probe);
+          getComputedStyle(probe).display;
+          probe.style.display = "none";
+          supportsDisplayTransition =
+            getComputedStyle(probe).display === "block";
+          probe.remove();
+          return supportsDisplayTransition;
+        }
+
+        function supportsTopLayerExit() {
+          return (
+            window.CSS?.supports?.("overlay", "auto") && canTransitionDisplay()
+          );
+        }
+
+        async function closeLightbox() {
+          if (!dialog || !dialog.open) return;
+          if (!supportsTopLayerExit()) {
+            dialog.setAttribute("data-closing", "");
+            const animations = dialog.getAnimations({ subtree: true });
+            if (animations.length > 0) {
+              await Promise.race([
+                Promise.allSettled(animations.map((a) => a.finished)),
+                new Promise((r) => window.setTimeout(r, 400)),
+              ]);
+            }
+            if (!dialog.hasAttribute("data-closing")) return;
+            dialog.removeAttribute("data-closing");
+          }
+          dialog.close();
+        }
+
+        function renderLightbox(index) {
+          lightboxIndex = (index + SCREENS.length) % SCREENS.length;
+          const item = SCREENS[lightboxIndex];
+          lightboxImg.src = item.src;
+          lightboxImg.alt = `OpenKoin ${item.title} screen`;
+          lightboxTitle.textContent = item.title;
+          lightboxCaption.textContent = item.caption;
+        }
+
+        function openLightbox(index) {
+          if (!dialog) return;
+          renderLightbox(index);
+          dialog.removeAttribute("data-closing");
+          dialog.showModal();
+        }
+
+        if (heroPhoneOpen) {
+          heroPhoneOpen.addEventListener("click", () => {
+            openLightbox(activeHeroIndex);
+          });
+        }
+
+        document.querySelectorAll(".shot-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            openLightbox(Number(btn.dataset.index));
+          });
+        });
+
+        lightboxPrev?.addEventListener("click", () =>
+          renderLightbox(lightboxIndex - 1)
+        );
+        lightboxNext?.addEventListener("click", () =>
+          renderLightbox(lightboxIndex + 1)
+        );
+        lightboxClose?.addEventListener("click", closeLightbox);
+
+        dialog?.addEventListener("cancel", (event) => {
+          event.preventDefault();
+          closeLightbox();
+        });
+
+        // Fallback backdrop click dismiss when closedby="any" is unsupported (e.g. Safari)
+        dialog?.addEventListener("click", (event) => {
+          if (event.target === dialog) {
+            closeLightbox();
+          }
+        });
+
+        document.addEventListener("keydown", (event) => {
+          if (!dialog?.open) return;
+          if (event.key === "ArrowLeft") renderLightbox(lightboxIndex - 1);
+          if (event.key === "ArrowRight") renderLightbox(lightboxIndex + 1);
+        });
+
+        // Safe Release Rendering (no raw innerHTML with external API text)
+        function formatBytes(bytes) {
+          if (!bytes || Number.isNaN(bytes)) return "";
+          const mb = bytes / (1024 * 1024);
+          return `${mb.toFixed(1)} MB`;
+        }
+
+        function formatDate(iso) {
+          if (!iso) return "";
+          const date = new Date(iso);
+          if (Number.isNaN(date.getTime())) return "";
+          return date.toLocaleDateString("en-US", {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+          });
+        }
+
+        function stripMarkdownInline(text) {
+          return String(text || "")
+            .replace(/\*\*([^*]+)\*\*/g, "$1")
+            .replace(/\*([^*]+)\*/g, "$1")
+            .replace(/`([^`]+)`/g, "$1")
+            .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+            .trim();
+        }
+
+        function buildReleaseNotesElement(markdown) {
+          const wrapper = document.createElement("div");
+          wrapper.className = "release-notes-body";
+          const lines = String(markdown || "").split(/\r?\n/);
+          let currentList = null;
+
+          for (const raw of lines) {
+            const line = raw.trim();
+            if (!line || line.startsWith("# ") || line.startsWith("- **")) {
+              continue;
+            }
+            if (line.startsWith("## ") || line.startsWith("### ")) {
+              const heading = document.createElement("h4");
+              heading.textContent = stripMarkdownInline(
+                line.replace(/^#{2,3}\s+/, "")
+              );
+              wrapper.appendChild(heading);
+              currentList = null;
+              continue;
+            }
+            if (line.startsWith("- ") || line.startsWith("* ")) {
+              if (!currentList) {
+                currentList = document.createElement("ul");
+                wrapper.appendChild(currentList);
+              }
+              const li = document.createElement("li");
+              li.textContent = stripMarkdownInline(line.slice(2));
+              currentList.appendChild(li);
+            }
+          }
+
+          if (!wrapper.hasChildNodes()) {
+            const p = document.createElement("p");
+            p.style.margin = "0";
+            p.textContent =
+              "View the full release notes directly on GitHub.";
+            wrapper.appendChild(p);
+          }
+          return wrapper;
+        }
+
+        function createSvgDownloadIcon(size) {
+          const svg = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "svg"
+          );
+          svg.setAttribute("width", String(size));
+          svg.setAttribute("height", String(size));
+          svg.setAttribute("viewBox", "0 0 24 24");
+          svg.setAttribute("fill", "none");
+          svg.setAttribute("stroke", "currentColor");
+          svg.setAttribute("stroke-width", "2.3");
+          svg.setAttribute("stroke-linecap", "round");
+          svg.setAttribute("stroke-linejoin", "round");
+          svg.setAttribute("aria-hidden", "true");
+          const paths = ["M12 3v12", "m7 10 5 5 5-5", "M5 21h14"];
+          for (const d of paths) {
+            const path = document.createElementNS(
+              "http://www.w3.org/2000/svg",
+              "path"
+            );
+            path.setAttribute("d", d);
+            svg.appendChild(path);
+          }
+          return svg;
+        }
+
+        function getApkAsset(release) {
+          if (!Array.isArray(release.assets)) return null;
+          return (
+            release.assets.find((a) =>
+              String(a.name || "").toLowerCase().endsWith(".apk")
+            ) || null
+          );
+        }
+
+        function renderReleases(releases, statusText) {
+          const latestContainer = document.getElementById(
+            "latestReleaseContainer"
+          );
+          const listContainer = document.getElementById("allReleasesList");
+          const statusEl = document.getElementById("releasesStatus");
+          if (!latestContainer || !listContainer) return;
+
+          const published = releases.filter((r) => !r.draft);
+          if (!published.length) return;
+
+          const latest = published[0];
+          const latestApk = getApkAsset(latest);
+          const latestDownloadUrl =
+            latestApk?.browser_download_url || latest.html_url;
+          const latestSize = latestApk ? formatBytes(latestApk.size) : "";
+          const latestDate = formatDate(latest.published_at);
+
+          // Sync hero & nav download buttons to latest release
+          const navDownloadBtn = document.getElementById("navDownloadBtn");
+          const navDownloadLabel = document.getElementById("navDownloadLabel");
+          const mobileDownloadBtn =
+            document.getElementById("mobileDownloadBtn");
+          const heroDownloadBtn = document.getElementById("heroDownloadBtn");
+          const heroDownloadLabel =
+            document.getElementById("heroDownloadLabel");
+          const heroMetaVersion = document.getElementById("heroMetaVersion");
+          const heroMetaSize = document.getElementById("heroMetaSize");
+
+          if (navDownloadBtn) navDownloadBtn.href = latestDownloadUrl;
+          if (navDownloadLabel)
+            navDownloadLabel.textContent = `Download ${latest.tag_name}`;
+          if (mobileDownloadBtn) mobileDownloadBtn.href = latestDownloadUrl;
+          if (heroDownloadBtn) heroDownloadBtn.href = latestDownloadUrl;
+          if (heroDownloadLabel)
+            heroDownloadLabel.textContent = `Download APK (${latest.tag_name})`;
+          if (heroMetaVersion)
+            heroMetaVersion.textContent = `Latest: ${latest.name || latest.tag_name}`;
+          if (heroMetaSize && latestSize)
+            heroMetaSize.textContent = `APK: ${latestSize}`;
+
+          // Render Latest Release highlight card
+          latestContainer.textContent = "";
+          const latestCard = document.createElement("article");
+          latestCard.className = "latest-card";
+
+          const top = document.createElement("div");
+          top.className = "latest-top";
+
+          const info = document.createElement("div");
+          const tagRow = document.createElement("div");
+          tagRow.className = "tag-row";
+
+          const latestBadge = document.createElement("span");
+          latestBadge.className = "badge badge-latest";
+          latestBadge.textContent = "Latest Release";
+          tagRow.appendChild(latestBadge);
+
+          const verBadge = document.createElement("span");
+          verBadge.className = "badge badge-tag";
+          verBadge.textContent = latest.tag_name;
+          tagRow.appendChild(verBadge);
+
+          if (latestSize) {
+            const sizeBadge = document.createElement("span");
+            sizeBadge.className = "badge badge-muted";
+            sizeBadge.textContent = latestSize;
+            tagRow.appendChild(sizeBadge);
+          }
+
+          info.appendChild(tagRow);
+
+          const title = document.createElement("h3");
+          title.className = "latest-title";
+          title.textContent = latest.name || `OpenKoin ${latest.tag_name}`;
+          info.appendChild(title);
+
+          const meta = document.createElement("p");
+          meta.className = "release-meta";
+          const metaParts = [];
+          if (latestDate) metaParts.push(`Released ${latestDate}`);
+          if (latestApk?.name) metaParts.push(latestApk.name);
+          if (
+            typeof latestApk?.download_count === "number" &&
+            latestApk.download_count > 0
+          ) {
+            metaParts.push(`${latestApk.download_count} downloads`);
+          }
+          meta.textContent = metaParts.join(" · ");
+          info.appendChild(meta);
+
+          const actions = document.createElement("div");
+          actions.className = "latest-actions";
+
+          const dlBtn = document.createElement("a");
+          dlBtn.className = "btn btn-primary";
+          dlBtn.href = latestDownloadUrl;
+          dlBtn.appendChild(createSvgDownloadIcon(17));
+          const dlText = document.createElement("span");
+          dlText.textContent = latestApk ? "Download APK" : "View Release";
+          dlBtn.appendChild(dlText);
+          actions.appendChild(dlBtn);
+
+          const ghBtn = document.createElement("a");
+          ghBtn.className = "btn btn-secondary";
+          ghBtn.href = latest.html_url;
+          ghBtn.textContent = "GitHub Release";
+          actions.appendChild(ghBtn);
+
+          top.appendChild(info);
+          top.appendChild(actions);
+          latestCard.appendChild(top);
+
+          const details = document.createElement("details");
+          details.className = "release-notes-toggle";
+          details.open = true;
+          const summary = document.createElement("summary");
+          summary.textContent = "What changed in " + latest.tag_name;
+          details.appendChild(summary);
+          details.appendChild(buildReleaseNotesElement(latest.body));
+          latestCard.appendChild(details);
+
+          latestContainer.appendChild(latestCard);
+
+          // Render ALL published releases list
+          listContainer.textContent = "";
+          for (const rel of published) {
+            const apk = getApkAsset(rel);
+            const isLatest = rel.tag_name === latest.tag_name;
+            const row = document.createElement("article");
+            row.className = "release-row";
+
+            const rowHead = document.createElement("div");
+            rowHead.className = "release-row-head";
+
+            const left = document.createElement("div");
+            const rTags = document.createElement("div");
+            rTags.className = "tag-row";
+            rTags.style.marginBottom = "0.25rem";
+
+            const tBadge = document.createElement("span");
+            tBadge.className = isLatest
+              ? "badge badge-latest"
+              : "badge badge-muted";
+            tBadge.textContent = isLatest ? `${rel.tag_name} · Latest` : rel.tag_name;
+            rTags.appendChild(tBadge);
+
+            const rDate = formatDate(rel.published_at);
+            if (rDate) {
+              const dBadge = document.createElement("span");
+              dBadge.className = "badge badge-muted";
+              dBadge.textContent = rDate;
+              rTags.appendChild(dBadge);
+            }
+            if (apk?.size) {
+              const sBadge = document.createElement("span");
+              sBadge.className = "badge badge-muted";
+              sBadge.textContent = formatBytes(apk.size);
+              rTags.appendChild(sBadge);
+            }
+            left.appendChild(rTags);
+
+            const rTitle = document.createElement("h3");
+            rTitle.className = "release-row-title";
+            rTitle.textContent = rel.name || `OpenKoin ${rel.tag_name}`;
+            left.appendChild(rTitle);
+
+            const right = document.createElement("div");
+            right.className = "latest-actions";
+
+            if (apk) {
+              const aBtn = document.createElement("a");
+              aBtn.className = "btn btn-primary btn-sm";
+              aBtn.href = apk.browser_download_url;
+              aBtn.appendChild(createSvgDownloadIcon(14));
+              const aTxt = document.createElement("span");
+              aTxt.textContent = "APK";
+              aBtn.appendChild(aTxt);
+              right.appendChild(aBtn);
+            }
+
+            const nBtn = document.createElement("a");
+            nBtn.className = "btn btn-secondary btn-sm";
+            nBtn.href = rel.html_url;
+            nBtn.textContent = "Notes";
+            right.appendChild(nBtn);
+
+            rowHead.appendChild(left);
+            rowHead.appendChild(right);
+            row.appendChild(rowHead);
+
+            if (rel.body && !isLatest) {
+              const rDetails = document.createElement("details");
+              rDetails.className = "release-notes-toggle";
+              const rSummary = document.createElement("summary");
+              rSummary.textContent = "View highlights";
+              rDetails.appendChild(rSummary);
+              rDetails.appendChild(buildReleaseNotesElement(rel.body));
+              row.appendChild(rDetails);
+            }
+
+            listContainer.appendChild(row);
+          }
+
+          if (statusEl && statusText) {
+            statusEl.textContent = statusText;
+          }
+        }
+
+        // Render bundled snapshot immediately so content is instant with zero blank state
+        renderReleases(
+          FALLBACK_RELEASES,
+          "Showing bundled release list (v1.4.0, v1.3.0, v1.2.0)."
+        );
+
+        // Refresh live from GitHub Releases API when reachable
+        if (window.fetch) {
+          fetch(
+            "https://api.github.com/repos/kushkumarkashyap7280/openkoin/releases?per_page=30",
+            { headers: { Accept: "application/vnd.github+json" } }
+          )
+            .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
+            .then((data) => {
+              if (Array.isArray(data) && data.length > 0) {
+                const count = data.filter((r) => !r.draft).length;
+                renderReleases(
+                  data,
+                  `Live from GitHub Releases API · ${count} published ${count === 1 ? "release" : "releases"}.`
+                );
+              }
+            })
+            .catch(() => {
+              // Keep bundled fallback silently when offline or rate-limited
+            });
+        }
+      })();
+    </script>
+  </body>
+</html>
