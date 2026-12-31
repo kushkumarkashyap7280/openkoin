@@ -11,12 +11,114 @@ import '../../domain/budget_calculator.dart';
 import '../../domain/budget_period.dart';
 import '../../shared/widgets/glass_widgets.dart';
 import '../budgets/category_icons.dart';
+import '../home/home_widgets.dart';
+import '../transactions/transaction_detail_screen.dart';
 
-class StatsScreen extends ConsumerWidget {
+class StatsScreen extends ConsumerStatefulWidget {
   const StatsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<StatsScreen> createState() => _StatsScreenState();
+}
+
+class _StatsScreenState extends ConsumerState<StatsScreen> {
+  String _rangeFilter = 'This Period';
+
+  void _showEntriesSheet(
+    BuildContext context, {
+    required String title,
+    required List<Transaction> entries,
+    required Map<int, Category> categoryById,
+    required String symbol,
+  }) {
+    final t = context.koinTheme;
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFFFAFBFD),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(ctx).height * 0.65,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Text(
+                      '${entries.length} ${entries.length == 1 ? 'entry' : 'entries'}',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                        color: t.textMuted,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                if (entries.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: Text(
+                      'No entries found for this filter.',
+                      style: TextStyle(fontSize: 13.5, color: t.textMuted),
+                    ),
+                  )
+                else
+                  Flexible(
+                    child: ListView.separated(
+                      shrinkWrap: true,
+                      itemCount: entries.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 8),
+                      itemBuilder: (_, i) {
+                        final tx = entries[i];
+                        return HomeTransactionTile(
+                          tx: tx,
+                          category: categoryById[tx.categoryId],
+                          symbol: symbol,
+                          attachmentCount: 0,
+                          onTap: () {
+                            Navigator.of(ctx).pop();
+                            Navigator.of(context, rootNavigator: true).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    TransactionDetailScreen(transaction: tx),
+                              ),
+                            );
+                          },
+                        );
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final t = context.koinTheme;
     final symbol = ref.watch(currencySymbolProvider);
     final settings = ref.watch(settingsStreamProvider).valueOrNull;
@@ -30,6 +132,23 @@ class StatsScreen extends ConsumerWidget {
     final bills = ref.watch(recurringBillsProvider).valueOrNull ?? const [];
 
     final now = DateTime.now();
+    final categoryById = {for (final c in categories) c.id: c};
+    final List<Transaction> selectedTx = switch (_rangeFilter) {
+      'This Month' => allTx
+          .where((tx) => tx.date.year == now.year && tx.date.month == now.month)
+          .toList(),
+      'Last Month' => () {
+          final lmStart = DateTime(now.year, now.month - 1, 1);
+          final lmEnd = DateTime(now.year, now.month, 0, 23, 59, 59);
+          return allTx
+              .where((tx) =>
+                  !tx.date.isBefore(lmStart) && !tx.date.isAfter(lmEnd))
+              .toList();
+        }(),
+      'All Time' => allTx,
+      _ => periodTx,
+    };
+
     final monthKey = '${now.year}-${now.month.toString().padLeft(2, '0')}';
     final unpaidBillsTotal = computeUnpaidBillsTotal(bills, monthKey);
     final safeDaily = computeSpendableDailyLimit(
@@ -41,7 +160,7 @@ class StatsScreen extends ConsumerWidget {
     final isMonthly = periodConfig.mode == BudgetPeriodMode.monthly;
     final prevStart = DateTime(range.start.year, range.start.month - 1, 1);
     final prevEnd = DateTime(range.start.year, range.start.month, 0, 23, 59, 59);
-    final List<Transaction> prevTx = isMonthly
+    final List<Transaction> prevTx = isMonthly && _rangeFilter == 'This Period'
         ? allTx
             .where((tx) =>
                 !tx.date.isBefore(prevStart) && !tx.date.isAfter(prevEnd))
@@ -57,9 +176,9 @@ class StatsScreen extends ConsumerWidget {
 
     final snapshot = buildAnalyticsSnapshot(
       categories: categories,
-      transactions: periodTx,
+      transactions: selectedTx,
       previousTransactions: prevTx,
-      hasPreviousPeriod: isMonthly && prevTx.isNotEmpty,
+      hasPreviousPeriod: isMonthly && _rangeFilter == 'This Period' && prevTx.isNotEmpty,
       elapsedDays: elapsedDays,
     );
 
@@ -87,77 +206,141 @@ class StatsScreen extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 6, 18, 130),
       children: [
-        // Top Pastel Summary Banner
-        Row(
-          children: [
-            Expanded(
-              child: Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: t.pastelOrange,
-                  borderRadius: BorderRadius.circular(26),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Spent',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: t.onHero.withValues(alpha: 0.78),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              for (final opt in const [
+                'This Period',
+                'This Month',
+                'Last Month',
+                'All Time',
+              ])
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: GestureDetector(
+                    onTap: () => setState(() => _rangeFilter = opt),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 160),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
+                      decoration: BoxDecoration(
+                        color: _rangeFilter == opt
+                            ? t.inkStrong
+                            : Colors.white,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: _rangeFilter == opt
+                              ? t.inkStrong
+                              : const Color(0xFF0F172A).withValues(alpha: 0.10),
+                        ),
+                      ),
                       child: Text(
-                        formatMoney(snapshot.totalExpense, symbol),
+                        opt,
                         style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900,
-                          color: t.onHero,
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                          color: _rangeFilter == opt ? t.onInk : t.textPrimary,
                         ),
                       ),
                     ),
-                  ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        // Top Pastel Summary Banner (tap for details)
+        Row(
+          children: [
+            Expanded(
+              child: GestureDetector(
+                onTap: () => _showEntriesSheet(
+                  context,
+                  title: 'Spent ($_rangeFilter)',
+                  entries: selectedTx.where((tx) => tx.type != 'income').toList(),
+                  categoryById: categoryById,
+                  symbol: symbol,
+                ),
+                child: Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: t.pastelOrange,
+                    borderRadius: BorderRadius.circular(26),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Spent',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: t.onHero.withValues(alpha: 0.78),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          formatMoney(snapshot.totalExpense, symbol),
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w900,
+                            color: t.onHero,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
-              child: Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: t.pastelMint,
-                  borderRadius: BorderRadius.circular(26),
+              child: GestureDetector(
+                onTap: () => _showEntriesSheet(
+                  context,
+                  title: 'Got Money ($_rangeFilter)',
+                  entries: selectedTx.where((tx) => tx.type == 'income').toList(),
+                  categoryById: categoryById,
+                  symbol: symbol,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Got Money',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: t.onHero.withValues(alpha: 0.78),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        formatMoney(snapshot.totalIncome, symbol),
+                child: Container(
+                  padding: const EdgeInsets.all(18),
+                  decoration: BoxDecoration(
+                    color: t.pastelMint,
+                    borderRadius: BorderRadius.circular(26),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Got Money',
                         style: TextStyle(
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900,
-                          color: t.onHero,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: t.onHero.withValues(alpha: 0.78),
                         ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 4),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          formatMoney(snapshot.totalIncome, symbol),
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w900,
+                            color: t.onHero,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -338,57 +521,76 @@ class StatsScreen extends ConsumerWidget {
                           for (var i = 0;
                               i < snapshot.categorySlices.take(5).length;
                               i++)
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: 10,
-                                    height: 10,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color: colorForSlice(
-                                        i,
-                                        snapshot.categorySlices[i],
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Expanded(
-                                    child: Text(
-                                      snapshot.categorySlices[i].name,
-                                      style: const TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Column(
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
-                                      Text(
-                                        formatMoney(
-                                          snapshot.categorySlices[i].amount,
-                                          symbol,
+                            InkWell(
+                              borderRadius: BorderRadius.circular(10),
+                              onTap: () {
+                                final slice = snapshot.categorySlices[i];
+                                final matches = selectedTx.where((tx) {
+                                  if (tx.type == 'income') return false;
+                                  final name = categoryById[tx.categoryId]?.name ??
+                                      'Uncategorized';
+                                  return name == slice.name;
+                                }).toList();
+                                _showEntriesSheet(
+                                  context,
+                                  title: slice.name,
+                                  entries: matches,
+                                  categoryById: categoryById,
+                                  symbol: symbol,
+                                );
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 4),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      width: 10,
+                                      height: 10,
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        color: colorForSlice(
+                                          i,
+                                          snapshot.categorySlices[i],
                                         ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        snapshot.categorySlices[i].name,
                                         style: const TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w800,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w700,
                                         ),
+                                        overflow: TextOverflow.ellipsis,
                                       ),
-                                      Text(
-                                        '${(snapshot.categorySlices[i].share * 100).round()}%',
-                                        style: TextStyle(
-                                          fontSize: 10.5,
-                                          color: t.textMuted,
-                                          fontWeight: FontWeight.w600,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                      children: [
+                                        Text(
+                                          formatMoney(
+                                            snapshot.categorySlices[i].amount,
+                                            symbol,
+                                          ),
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w800,
+                                          ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                                        Text(
+                                          '${(snapshot.categorySlices[i].share * 100).round()}%',
+                                          style: TextStyle(
+                                            fontSize: 10.5,
+                                            color: t.textMuted,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                         ],
@@ -429,35 +631,56 @@ class StatsScreen extends ConsumerWidget {
                 )
               else
                 for (final entry in snapshot.paymentModeSplit.entries) ...[
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        entry.key,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: t.onHero,
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () {
+                      final matches = selectedTx
+                          .where((tx) =>
+                              tx.type != 'income' && tx.paymentMode == entry.key)
+                          .toList();
+                      _showEntriesSheet(
+                        context,
+                        title: 'Paid by ${entry.key}',
+                        entries: matches,
+                        categoryById: categoryById,
+                        symbol: symbol,
+                      );
+                    },
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              entry.key,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: t.onHero,
+                              ),
+                            ),
+                            Text(
+                              '${formatMoney(snapshot.paymentModeAmounts[entry.key] ?? 0, symbol)}  •  ${(entry.value * 100).round()}%',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w900,
+                                color: t.onHero,
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                      Text(
-                        '${formatMoney(snapshot.paymentModeAmounts[entry.key] ?? 0, symbol)}  •  ${(entry.value * 100).round()}%',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w900,
-                          color: t.onHero,
+                        const SizedBox(height: 6),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(999),
+                          child: LinearProgressIndicator(
+                            value: entry.value,
+                            minHeight: 8,
+                            backgroundColor: t.onHero.withValues(alpha: 0.16),
+                            valueColor:
+                                AlwaysStoppedAnimation<Color>(t.inkStrong),
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(999),
-                    child: LinearProgressIndicator(
-                      value: entry.value,
-                      minHeight: 8,
-                      backgroundColor: t.onHero.withValues(alpha: 0.16),
-                      valueColor: AlwaysStoppedAnimation<Color>(t.inkStrong),
+                      ],
                     ),
                   ),
                   const SizedBox(height: 10),

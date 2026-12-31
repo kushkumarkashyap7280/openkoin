@@ -12,12 +12,27 @@ import '../transactions/transaction_detail_screen.dart';
 
 /// Shows optional receipt photos/PDFs linked to real transactions.
 /// Standalone unlinked bill uploads are intentionally excluded so exports stay clean.
-class VaultScreen extends ConsumerWidget {
+class VaultScreen extends ConsumerStatefulWidget {
   const VaultScreen({super.key});
+
+  @override
+  ConsumerState<VaultScreen> createState() => _VaultScreenState();
+}
+
+class _VaultScreenState extends ConsumerState<VaultScreen> {
+  final _searchController = TextEditingController();
+  String _searchQuery = '';
+  String _typeFilter = 'All';
+  String _dateFilter = 'All Time';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   Future<void> _deleteFileAndRecord(
     BuildContext context,
-    WidgetRef ref,
     int id,
     String path,
     String fileName,
@@ -69,14 +84,35 @@ class VaultScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final t = context.koinTheme;
     final symbol = ref.watch(currencySymbolProvider);
     final allTx = ref.watch(allTransactionsProvider).valueOrNull ?? const [];
     final txById = {for (final tx in allTx) tx.id: tx};
-    final files = (ref.watch(attachmentsProvider).valueOrNull ?? const [])
-        .where((a) => a.ownerType == 'transaction' && txById.containsKey(a.ownerId))
+    final allFiles = (ref.watch(attachmentsProvider).valueOrNull ?? const [])
+        .where(
+            (a) => a.ownerType == 'transaction' && txById.containsKey(a.ownerId))
         .toList();
+
+    final now = DateTime.now();
+    final q = _searchQuery.trim().toLowerCase();
+    final files = allFiles.where((a) {
+      final isPdf = a.mimeType == 'application/pdf';
+      if (_typeFilter == 'Photos' && isPdf) return false;
+      if (_typeFilter == 'PDFs' && !isPdf) return false;
+      final tx = txById[a.ownerId]!;
+      if (_dateFilter == 'This Month' &&
+          (tx.date.year != now.year || tx.date.month != now.month)) {
+        return false;
+      }
+      if (q.isEmpty) return true;
+      return a.fileName.toLowerCase().contains(q) ||
+          tx.note.toLowerCase().contains(q) ||
+          tx.paymentMode.toLowerCase().contains(q);
+    }).toList();
+
+    final hasActiveFilters =
+        _typeFilter != 'All' || _dateFilter != 'All Time' || q.isNotEmpty;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 8, 18, 120),
@@ -99,7 +135,7 @@ class VaultScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 10),
               Text(
-                '${files.length} linked ${files.length == 1 ? 'receipt' : 'receipts'} saved on phone',
+                '${allFiles.length} linked ${allFiles.length == 1 ? 'receipt' : 'receipts'} saved on phone',
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
@@ -109,8 +145,72 @@ class VaultScreen extends ConsumerWidget {
             ],
           ),
         ),
+        if (allFiles.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Container(
+            decoration: BoxDecoration(
+              color: const Color(0xFFF0F1F5),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: TextField(
+              controller: _searchController,
+              onChanged: (v) => setState(() => _searchQuery = v),
+              decoration: InputDecoration(
+                hintText: 'Search filename, note, UPI...',
+                hintStyle: TextStyle(color: t.textMuted, fontSize: 13.5),
+                prefixIcon:
+                    Icon(Icons.search_rounded, size: 19, color: t.textMuted),
+                suffixIcon: _searchQuery.isEmpty
+                    ? null
+                    : IconButton(
+                        icon: Icon(
+                          Icons.close_rounded,
+                          size: 18,
+                          color: t.textMuted,
+                        ),
+                        onPressed: () => setState(() {
+                          _searchController.clear();
+                          _searchQuery = '';
+                        }),
+                      ),
+                border: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final opt in const ['All', 'Photos', 'PDFs'])
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: _VaultFilterPill(
+                      label: opt,
+                      selected: _typeFilter == opt,
+                      onTap: () => setState(() => _typeFilter = opt),
+                    ),
+                  ),
+                const SizedBox(width: 4),
+                for (final opt in const ['All Time', 'This Month'])
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: _VaultFilterPill(
+                      label: opt,
+                      selected: _dateFilter == opt,
+                      onTap: () => setState(() => _dateFilter = opt),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 14),
-        if (files.isEmpty)
+        if (allFiles.isEmpty)
           GlassCard(
             borderRadius: 26,
             padding: const EdgeInsets.all(24),
@@ -118,6 +218,34 @@ class VaultScreen extends ConsumerWidget {
               'No receipts yet. When adding an entry, tap Camera, Gallery, or PDF if you want to save a receipt for it.',
               style: TextStyle(fontSize: 13, color: t.textMuted, height: 1.45),
               textAlign: TextAlign.center,
+            ),
+          )
+        else if (files.isEmpty)
+          GlassCard(
+            borderRadius: 26,
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              children: [
+                const Text(
+                  'No matching receipts',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 8),
+                if (hasActiveFilters)
+                  OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      shape: const StadiumBorder(),
+                      foregroundColor: t.textPrimary,
+                    ),
+                    onPressed: () => setState(() {
+                      _searchController.clear();
+                      _searchQuery = '';
+                      _typeFilter = 'All';
+                      _dateFilter = 'All Time';
+                    }),
+                    child: const Text('Clear Filters'),
+                  ),
+              ],
             ),
           ),
         for (final a in files) ...[
@@ -201,7 +329,6 @@ class VaultScreen extends ConsumerWidget {
                       ),
                       onPressed: () => _deleteFileAndRecord(
                         context,
-                        ref,
                         a.id,
                         a.localPath,
                         a.fileName,
@@ -215,6 +342,47 @@ class VaultScreen extends ConsumerWidget {
           const SizedBox(height: 10),
         ],
       ],
+    );
+  }
+}
+
+class _VaultFilterPill extends StatelessWidget {
+  const _VaultFilterPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.koinTheme;
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected ? t.inkStrong : Colors.white,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: selected
+                ? t.inkStrong
+                : const Color(0xFF0F172A).withValues(alpha: 0.10),
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: selected ? t.onInk : t.textPrimary,
+          ),
+        ),
+      ),
     );
   }
 }

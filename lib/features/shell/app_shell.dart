@@ -3,6 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/theme/openkoin_theme.dart';
+import '../../data/providers/database_providers.dart';
+import '../../data/services/home_widget_sync.dart';
+import '../../domain/home_widget_data.dart';
 import '../../shared/widgets/openkoin_logo.dart';
 import '../transactions/quick_add_sheet.dart';
 import 'curvy_dock.dart';
@@ -40,10 +43,10 @@ class _AppShellState extends ConsumerState<AppShell> {
         return 'Spending Insights';
       case '/vault':
         return 'Receipt Vault';
+      case '/data':
       case '/excel':
-        return 'Excel Sync';
       case '/backup':
-        return 'Offline Backup';
+        return 'Data & Backup';
       case '/updates':
         return 'App Updates';
       case '/settings':
@@ -70,10 +73,10 @@ class _AppShellState extends ConsumerState<AppShell> {
         return 'Charts & spending summary';
       case '/vault':
         return 'Private receipts & PDFs';
+      case '/data':
       case '/excel':
-        return 'Standard .xlsx import/export';
       case '/backup':
-        return 'Portable .zip archive';
+        return 'Backups (.zip) & Excel (.xlsx)';
       case '/updates':
         return 'Optional APK updates';
       default:
@@ -96,8 +99,8 @@ class _AppShellState extends ConsumerState<AppShell> {
         return Icons.bar_chart_rounded;
       case '/vault':
         return Icons.attach_file_rounded;
+      case '/data':
       case '/excel':
-        return Icons.table_chart_rounded;
       case '/backup':
         return Icons.archive_rounded;
       case '/updates':
@@ -111,6 +114,18 @@ class _AppShellState extends ConsumerState<AppShell> {
   Widget build(BuildContext context) {
     final t = context.koinTheme;
     final isHome = widget.location == '/';
+    final settings = ref.watch(settingsStreamProvider).valueOrNull;
+    final bills = ref.watch(recurringBillsProvider).valueOrNull ?? const [];
+    final allTx = ref.watch(allTransactionsProvider).valueOrNull ?? const [];
+    if (settings != null) {
+      final payload = buildHomeWidgetPayload(
+        monthlyTarget: settings.monthlyTarget,
+        bills: bills,
+        allTransactions: allTx,
+        now: DateTime.now(),
+      );
+      HomeWidgetSync.sync(payload);
+    }
 
     const overlayStyle = SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,

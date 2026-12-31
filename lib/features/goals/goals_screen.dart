@@ -9,8 +9,15 @@ import '../../shared/widgets/confirm_dialog.dart';
 import '../../shared/widgets/glass_widgets.dart';
 import '../../shared/widgets/slide_up_page.dart';
 
-class GoalsScreen extends ConsumerWidget {
+class GoalsScreen extends ConsumerStatefulWidget {
   const GoalsScreen({super.key});
+
+  @override
+  ConsumerState<GoalsScreen> createState() => _GoalsScreenState();
+}
+
+class _GoalsScreenState extends ConsumerState<GoalsScreen> {
+  String _statusFilter = 'All';
 
   Future<void> _showAddGoalSheet(BuildContext context, WidgetRef ref) async {
     final t = context.koinTheme;
@@ -169,11 +176,17 @@ class GoalsScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final t = context.koinTheme;
     final symbol = ref.watch(currencySymbolProvider);
-    final goals = ref.watch(savingsGoalsProvider).valueOrNull ?? const [];
-    final totalSaved = goals.fold<double>(0, (s, g) => s + g.savedAmount);
+    final allGoals = ref.watch(savingsGoalsProvider).valueOrNull ?? const [];
+    final totalSaved = allGoals.fold<double>(0, (s, g) => s + g.savedAmount);
+    final goals = allGoals.where((g) {
+      final done = g.targetAmount > 0 && g.savedAmount >= g.targetAmount;
+      if (_statusFilter == 'Active' && done) return false;
+      if (_statusFilter == 'Done' && !done) return false;
+      return true;
+    }).toList();
     final tints = [t.pastelMint, t.pastelLilac, t.pastelBlue, t.pastelOrange];
 
     return ListView(
@@ -240,13 +253,64 @@ class GoalsScreen extends ConsumerWidget {
             ],
           ),
         ),
+        if (allGoals.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              for (final opt in const ['All', 'Active', 'Done'])
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: GestureDetector(
+                    onTap: () => setState(() => _statusFilter = opt),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 160),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _statusFilter == opt
+                            ? t.inkStrong
+                            : Colors.white,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: _statusFilter == opt
+                              ? t.inkStrong
+                              : const Color(0xFF0F172A).withValues(alpha: 0.10),
+                        ),
+                      ),
+                      child: Text(
+                        opt,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color:
+                              _statusFilter == opt ? t.onInk : t.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
         const SizedBox(height: 14),
-        if (goals.isEmpty)
+        if (allGoals.isEmpty)
           GlassCard(
             borderRadius: 26,
             padding: const EdgeInsets.all(24),
             child: Text(
               'Save for a phone, bike, trip, or emergency fund separately from daily spending.',
+              style: TextStyle(fontSize: 13, color: t.textMuted),
+              textAlign: TextAlign.center,
+            ),
+          )
+        else if (goals.isEmpty)
+          GlassCard(
+            borderRadius: 26,
+            padding: const EdgeInsets.all(22),
+            child: Text(
+              'No $_statusFilter goals yet.',
               style: TextStyle(fontSize: 13, color: t.textMuted),
               textAlign: TextAlign.center,
             ),

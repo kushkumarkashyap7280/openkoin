@@ -78,21 +78,9 @@ class OpenKoinDrawer extends StatelessWidget {
                         ),
                         _DrawerTile(
                           icon: Icons.bar_chart_rounded,
-                          label: 'Spending Insights (Stats)',
+                          label: 'Spending Insights',
                           active: currentLocation == '/stats',
                           onTap: () => onNavigate('/stats'),
-                        ),
-                        _DrawerTile(
-                          icon: Icons.repeat_rounded,
-                          label: 'Recurring Bills',
-                          active: currentLocation == '/bills',
-                          onTap: () => onNavigate('/bills'),
-                        ),
-                        _DrawerTile(
-                          icon: Icons.flag_rounded,
-                          label: 'Savings Goals',
-                          active: currentLocation == '/goals',
-                          onTap: () => onNavigate('/goals'),
                         ),
                         _DrawerTile(
                           icon: Icons.attach_file_rounded,
@@ -101,16 +89,12 @@ class OpenKoinDrawer extends StatelessWidget {
                           onTap: () => onNavigate('/vault'),
                         ),
                         _DrawerTile(
-                          icon: Icons.table_chart_rounded,
-                          label: 'Excel Import / Export',
-                          active: currentLocation == '/excel',
-                          onTap: () => onNavigate('/excel'),
-                        ),
-                        _DrawerTile(
                           icon: Icons.archive_rounded,
-                          label: 'Offline Backup',
-                          active: currentLocation == '/backup',
-                          onTap: () => onNavigate('/backup'),
+                          label: 'Data & Backup',
+                          active: currentLocation == '/data' ||
+                              currentLocation == '/backup' ||
+                              currentLocation == '/excel',
+                          onTap: () => onNavigate('/data'),
                         ),
                         const SizedBox(height: 16),
                         const Divider(color: Color(0xFFE8ECF2)),
@@ -118,15 +102,10 @@ class OpenKoinDrawer extends StatelessWidget {
                         const _DrawerSectionLabel('APP'),
                         _DrawerTile(
                           icon: Icons.tune_rounded,
-                          label: 'Settings & App Lock',
-                          active: currentLocation == '/settings',
+                          label: 'Settings',
+                          active: currentLocation == '/settings' ||
+                              currentLocation == '/updates',
                           onTap: () => onNavigate('/settings'),
-                        ),
-                        _DrawerTile(
-                          icon: Icons.system_update_rounded,
-                          label: 'App Updates',
-                          active: currentLocation == '/updates',
-                          onTap: () => onNavigate('/updates'),
                         ),
                       ],
                     ),

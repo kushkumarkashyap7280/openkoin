@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:drift/drift.dart' show Value;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
@@ -71,6 +72,7 @@ class _QuickAddSheetState extends ConsumerState<_QuickAddSheet> {
   int? _categoryId;
   String _incomeSource = kIncomeSources.first;
   final List<_PendingAttachment> _attachments = [];
+  bool _showDetails = false;
   bool _saving = false;
 
   @override
@@ -85,6 +87,7 @@ class _QuickAddSheetState extends ConsumerState<_QuickAddSheet> {
     _paymentMode = e?.paymentMode ?? 'Cash';
     _selectedDate = e?.date ?? DateTime.now();
     _categoryId = e?.categoryId;
+    _showDetails = e != null && e.note.trim().isNotEmpty;
   }
 
   @override
@@ -215,7 +218,10 @@ class _QuickAddSheetState extends ConsumerState<_QuickAddSheet> {
         );
       }
 
-      if (mounted) Navigator.of(context).pop();
+      if (mounted) {
+        HapticFeedback.lightImpact();
+        Navigator.of(context).pop();
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -283,8 +289,10 @@ class _QuickAddSheetState extends ConsumerState<_QuickAddSheet> {
             evaluated: evaluated,
             onPickDate: _pickDate,
             onChanged: () => setState(() {}),
-            onQuickAdd: (v) =>
-                setState(() => addQuickAmountToController(_amountCtrl, v)),
+            onQuickAdd: (v) {
+              HapticFeedback.selectionClick();
+              setState(() => addQuickAmountToController(_amountCtrl, v));
+            },
           ),
           const SizedBox(height: 18),
           Text(
@@ -330,62 +338,100 @@ class _QuickAddSheetState extends ConsumerState<_QuickAddSheet> {
             selected: _paymentMode,
             onSelect: (m) => setState(() => _paymentMode = m),
           ),
-          const SizedBox(height: 14),
-          TextField(
-            controller: _noteCtrl,
-            decoration: InputDecoration(
-              labelText: 'Note (optional)',
-              hintText: 'e.g. Fuel, tea, lunch',
-              filled: true,
-              fillColor: Colors.white,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(18),
+          const SizedBox(height: 16),
+          InkWell(
+            borderRadius: BorderRadius.circular(999),
+            onTap: () => setState(() => _showDetails = !_showDetails),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(
+                  color: const Color(0xFF0F172A).withValues(alpha: 0.12),
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    _showDetails ? Icons.expand_less_rounded : Icons.add_rounded,
+                    size: 17,
+                    color: t.textPrimary,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    _showDetails
+                        ? 'Hide note & receipt'
+                        : 'Add note or receipt',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: t.textPrimary,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
-          const SizedBox(height: 18),
-          Text(
-            'Receipt Photo / PDF (optional)',
-            style: TextStyle(fontSize: 12.5, color: t.textMuted),
-          ),
-          const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              OutlinedButton.icon(
-                onPressed: () => _pickPhoto(ImageSource.camera),
-                icon: const Icon(Icons.camera_alt_outlined, size: 17),
-                label: const Text('Camera'),
+          if (_showDetails || _attachments.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            TextField(
+              controller: _noteCtrl,
+              decoration: InputDecoration(
+                labelText: 'Note (optional)',
+                hintText: 'e.g. Fuel, tea, lunch',
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                ),
               ),
-              OutlinedButton.icon(
-                onPressed: () => _pickPhoto(ImageSource.gallery),
-                icon: const Icon(Icons.photo_library_outlined, size: 17),
-                label: const Text('Gallery'),
-              ),
-              OutlinedButton.icon(
-                onPressed: _pickPdfOrFile,
-                icon: const Icon(Icons.picture_as_pdf_outlined, size: 17),
-                label: const Text('PDF'),
-              ),
-            ],
-          ),
-          if (_attachments.isNotEmpty) ...[
-            const SizedBox(height: 10),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Receipt Photo / PDF (optional)',
+              style: TextStyle(fontSize: 12.5, color: t.textMuted),
+            ),
+            const SizedBox(height: 8),
             Wrap(
               spacing: 8,
-              runSpacing: 6,
-              children: _attachments.asMap().entries.map((entry) {
-                return Chip(
-                  label: Text(
-                    entry.value.fileName,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  onDeleted: () =>
-                      setState(() => _attachments.removeAt(entry.key)),
-                );
-              }).toList(),
+              runSpacing: 8,
+              children: [
+                OutlinedButton.icon(
+                  onPressed: () => _pickPhoto(ImageSource.camera),
+                  icon: const Icon(Icons.camera_alt_outlined, size: 17),
+                  label: const Text('Camera'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => _pickPhoto(ImageSource.gallery),
+                  icon: const Icon(Icons.photo_library_outlined, size: 17),
+                  label: const Text('Gallery'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _pickPdfOrFile,
+                  icon: const Icon(Icons.picture_as_pdf_outlined, size: 17),
+                  label: const Text('PDF'),
+                ),
+              ],
             ),
+            if (_attachments.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: _attachments.asMap().entries.map((entry) {
+                  return Chip(
+                    label: Text(
+                      entry.value.fileName,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    onDeleted: () =>
+                        setState(() => _attachments.removeAt(entry.key)),
+                  );
+                }).toList(),
+              ),
+            ],
           ],
         ],
       ),

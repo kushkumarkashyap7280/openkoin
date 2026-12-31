@@ -80,7 +80,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(3, (i) {
+                  children: List.generate(2, (i) {
                     final active = i == _step;
                     return AnimatedContainer(
                       duration: const Duration(milliseconds: 260),
@@ -115,18 +115,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         ),
                       ),
                       child: _step == 0
-                          ? const OnboardingWelcomeStep()
-                          : _step == 1
-                              ? OnboardingCurrencyStep(
-                                  symbolController: _symbolController,
-                                  codeController: _codeController,
-                                  onSelectPreset: _selectPreset,
-                                  onChanged: () => setState(() {}),
-                                )
-                              : OnboardingTargetStep(
-                                  symbol: symbol,
-                                  targetController: _targetController,
-                                ),
+                          ? OnboardingCurrencyStep(
+                              symbolController: _symbolController,
+                              codeController: _codeController,
+                              onSelectPreset: _selectPreset,
+                              onChanged: () => setState(() {}),
+                            )
+                          : OnboardingTargetStep(
+                              symbol: symbol,
+                              targetController: _targetController,
+                            ),
                     ),
                   ),
                 ),
@@ -167,7 +165,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         onTap: _saving
                             ? null
                             : () {
-                                if (_step < 2) {
+                                if (_step < 1) {
                                   setState(() => _step += 1);
                                 } else {
                                   _finish();
@@ -190,7 +188,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             child: Text(
                               _saving
                                   ? 'Setting up...'
-                                  : _step < 2
+                                  : _step < 1
                                       ? 'Continue'
                                       : 'Start Using OpenKoin',
                               style: TextStyle(

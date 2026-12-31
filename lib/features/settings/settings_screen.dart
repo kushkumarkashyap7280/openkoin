@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../../core/theme/openkoin_theme.dart';
 import '../../data/providers/database_providers.dart';
+import '../../shared/widgets/glass_widgets.dart';
 import 'settings_cards.dart';
 import 'settings_security_card.dart';
 
@@ -120,7 +123,59 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           }),
           onSave: _saveCurrency,
         ),
+        const SizedBox(height: 14),
+        _AppUpdatesSettingsCard(onTap: () => context.go('/updates')),
       ],
+    );
+  }
+}
+
+class _AppUpdatesSettingsCard extends StatelessWidget {
+  const _AppUpdatesSettingsCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.koinTheme;
+    return GlassCard(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      onTap: onTap,
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: t.pastelBlue,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(Icons.system_update_rounded, size: 20, color: t.inkStrong),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'App Updates',
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                    color: t.inkStrong,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Check GitHub Releases (optional)',
+                  style: TextStyle(fontSize: 12, color: t.textMuted),
+                ),
+              ],
+            ),
+          ),
+          Icon(Icons.chevron_right_rounded, color: t.textMuted),
+        ],
+      ),
     );
   }
 }

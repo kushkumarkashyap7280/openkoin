@@ -148,11 +148,11 @@ void main() {
     final bio = _FakeBiometricService(available: true, authResult: true);
     await _pumpApp(tester, db: db, bio: bio);
 
-    // Open drawer -> scroll so Settings & App Lock clears the floating dock -> tap
+    // Open drawer -> tap Settings
     await tester.tap(find.byIcon(Icons.menu_rounded));
     await tester.pumpAndSettle();
-    final drawerItem = find.text('Settings & App Lock');
-    await tester.drag(find.byType(ListView).last, const Offset(0, -260));
+    final drawerItem = find.text('Settings');
+    await tester.ensureVisible(drawerItem);
     await tester.pumpAndSettle();
     await tester.tap(drawerItem);
     await tester.pumpAndSettle();

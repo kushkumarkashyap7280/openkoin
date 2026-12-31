@@ -30,19 +30,14 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1000));
     await tester.pumpAndSettle();
 
-    // Step 1: Welcome
-    expect(find.text('Welcome to OpenKoin'), findsOneWidget);
-    await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
-
-    // Step 2: Custom currency (no API)
+    // Step 1: Custom currency (no API)
     expect(find.text('Choose or Type Currency'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('currency_symbol_input')), '€');
     await tester.enterText(find.byKey(const Key('currency_code_input')), 'EUR');
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
-    // Step 3: Monthly target & theme
+    // Step 2: Monthly target & theme
     expect(find.text('Monthly Target & Theme'), findsOneWidget);
     await tester.enterText(
         find.byKey(const Key('monthly_target_input')), '30000');
@@ -107,25 +102,27 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.menu_rounded));
     await tester.pumpAndSettle();
-    expect(find.text('Excel Import / Export'), findsWidgets);
-    await tester.tap(find.text('Excel Import / Export').last);
+    expect(find.text('Recurring Bills'), findsNothing);
+    expect(find.text('Savings Goals'), findsNothing);
+    expect(find.text('App Updates'), findsNothing);
+    expect(find.text('Data & Backup'), findsOneWidget);
+    await tester.tap(find.text('Data & Backup').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Backup (.zip)'), findsOneWidget);
+    expect(find.text('Excel (.xlsx)'), findsOneWidget);
+    expect(find.text('Create Backup (.zip)'), findsOneWidget);
+
+    await tester.tap(find.text('Excel (.xlsx)'));
     await tester.pumpAndSettle();
     expect(find.text('Excel Sync (.xlsx)'), findsOneWidget);
 
     await tester.tap(find.byIcon(Icons.menu_rounded));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Spending Insights (Stats)').last);
+    await tester.tap(find.text('Spending Insights').last);
     await tester.pumpAndSettle();
     expect(find.text('Budget Pace'), findsOneWidget);
     expect(find.text('Category Breakdown'), findsOneWidget);
     expect(find.text('Paid By'), findsOneWidget);
-
-    await tester.tap(find.byIcon(Icons.menu_rounded));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Offline Backup').last);
-    await tester.pumpAndSettle();
-    expect(find.text('Offline Backup (.zip)'), findsOneWidget);
-    expect(find.text('Create Backup (.zip)'), findsOneWidget);
 
     await _disposeDbAndTree(tester, db);
   });

@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:archive/archive.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:open_filex/open_filex.dart';
@@ -9,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 import '../../core/theme/openkoin_theme.dart';
 import '../../data/database/database_queries.dart';
 import '../../data/providers/database_providers.dart';
+import '../../domain/backup_service.dart';
 import '../../domain/excel_service.dart';
 import '../../shared/widgets/confirm_dialog.dart';
 import '../../shared/widgets/glass_widgets.dart';
@@ -22,9 +25,12 @@ class BackupScreen extends ConsumerStatefulWidget {
 
 class _BackupScreenState extends ConsumerState<BackupScreen> {
   String? _error;
+  String? _statusMessage;
   File? _lastBackup;
   List<File> _savedBackups = const [];
   bool _working = false;
+  double? _progress;
+  String? _progressLabel;
 
   @override
   void initState() {
@@ -56,6 +62,9 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
     setState(() {
       _working = true;
       _error = null;
+      _statusMessage = null;
+      _progress = 0.1;
+      _progressLabel = 'Preparing workbook...';
     });
     try {
       final db = ref.read(appDatabaseProvider);
@@ -80,7 +89,15 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       archive.addFile(ArchiveFile('manifest.json', manifest.length, manifest));
 
       final attachments = await db.watchAttachments().first;
-      for (final a in attachments) {
+      for (int i = 0; i < attachments.length; i++) {
+        final a = attachments[i];
+        if (mounted) {
+          setState(() {
+            _progress = 0.25 + 0.55 * ((i + 1) / attachments.length);
+            _progressLabel =
+                'Packing receipts (${i + 1}/${attachments.length})...';
+          });
+        }
         final f = File(a.localPath);
         if (await f.exists()) {
           final bytes = await f.readAsBytes();
@@ -89,6 +106,12 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         }
       }
 
+      if (mounted) {
+        setState(() {
+          _progress = 0.9;
+          _progressLabel = 'Compressing .zip archive...';
+        });
+      }
       final zipBytes = ZipEncoder().encode(archive);
       if (zipBytes == null) {
         throw StateError('Could not encode backup archive.');
@@ -107,7 +130,130 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       if (!mounted) return;
       setState(() => _error = 'Could not create backup: $e');
     } finally {
-      if (mounted) setState(() => _working = false);
+      if (mounted) {
+        setState(() {
+          _working = false;
+          _progress = null;
+          _progressLabel = null;
+        });
+      }
+    }
+  }
+
+  Future<void> _restoreZipBackup() async {
+    setState(() {
+      _error = null;
+      _statusMessage = null;
+    });
+    try {
+      final picked = await FilePicker.platform.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['zip'],
+      );
+      if (picked == null || picked.files.single.path == null) return;
+
+      final zipBytes = await File(picked.files.single.path!).readAsBytes();
+      final db = ref.read(appDatabaseProvider);
+      final inspection = inspectBackupZip(
+        zipBytes,
+        currentSchemaVersion: db.schemaVersion,
+      );
+      if (!inspection.isCompatible) {
+        if (!mounted) return;
+        setState(() => _error = inspection.errorMessage ?? 'Invalid backup.');
+        return;
+      }
+
+      final existing = await db.getAllTransactions();
+      final report = validateAndParseWorkbook(
+        Uint8List.fromList(inspection.xlsxBytes!),
+        existingTransactions: existing,
+      );
+      final schemaLabel = inspection.manifest != null
+          ? 'Schema v${inspection.manifest!.schemaVersion}'
+          : 'Legacy backup';
+
+      if (!mounted) return;
+      final confirmed = await showConfirmDialog(
+        context,
+        title: 'Restore Backup?',
+        message:
+            '$schemaLabel • ${report.validExpenses.length} entries & ${inspection.vaultFiles.length} receipts found. New entries will be merged without deleting existing data.',
+        confirmLabel: 'Merge & Restore',
+      );
+      if (!confirmed) return;
+
+      setState(() {
+        _working = true;
+        _progress = 0.05;
+        _progressLabel = 'Restoring entries...';
+      });
+      final cats = await db.getActiveCategories();
+      final catByName = {for (final c in cats) c.name.toLowerCase(): c.id};
+
+      final rows = report.validExpenses;
+      final totalSteps = rows.length + inspection.vaultFiles.length;
+      int done = 0;
+
+      for (final row in rows) {
+        await db.addTransaction(
+          type: row.type,
+          amount: row.amount,
+          currencyCode: row.currencyCode,
+          categoryId: catByName[row.categoryName.toLowerCase()],
+          paymentMode: row.paymentMode,
+          date: row.date,
+          note: row.note,
+        );
+        done++;
+        if (mounted && totalSteps > 0 && (done % 5 == 0 || done == rows.length)) {
+          setState(() {
+            _progress = done / totalSteps;
+            _progressLabel = 'Restoring entries ($done/${rows.length})...';
+          });
+        }
+      }
+
+      if (inspection.vaultFiles.isNotEmpty) {
+        final docs = await getApplicationDocumentsDirectory();
+        final vaultDir = Directory(p.join(docs.path, 'receipt_vault'));
+        if (!await vaultDir.exists()) {
+          await vaultDir.create(recursive: true);
+        }
+        int rDone = 0;
+        for (final entry in inspection.vaultFiles.entries) {
+          final target = File(p.join(vaultDir.path, entry.key));
+          if (!await target.exists()) {
+            await target.writeAsBytes(entry.value, flush: true);
+          }
+          rDone++;
+          done++;
+          if (mounted && totalSteps > 0) {
+            setState(() {
+              _progress = done / totalSteps;
+              _progressLabel =
+                  'Restoring receipts ($rDone/${inspection.vaultFiles.length})...';
+            });
+          }
+        }
+      }
+
+      if (!mounted) return;
+      setState(() {
+        _statusMessage =
+            'Restored ${report.validExpenses.length} entries and ${inspection.vaultFiles.length} receipt files ($schemaLabel).';
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = 'Could not restore backup: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          _working = false;
+          _progress = null;
+          _progressLabel = null;
+        });
+      }
     }
   }
 
@@ -198,6 +344,41 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                       '$receiptsCount ${receiptsCount == 1 ? 'receipt' : 'receipts'}'),
                 ],
               ),
+              if (_working) ...[
+                const SizedBox(height: 14),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      _progressLabel ?? 'Working...',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: t.onHero,
+                      ),
+                    ),
+                    if (_progress != null)
+                      Text(
+                        '${(_progress! * 100).round()}%',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color: t.onHero,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(999),
+                  child: LinearProgressIndicator(
+                    value: _progress,
+                    minHeight: 7,
+                    backgroundColor: Colors.white.withValues(alpha: 0.55),
+                    color: t.inkStrong,
+                  ),
+                ),
+              ],
               const SizedBox(height: 18),
               SizedBox(
                 width: double.infinity,
@@ -216,14 +397,53 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                     size: 18,
                   ),
                   label: Text(
-                    _working ? 'Creating backup...' : 'Create Backup (.zip)',
+                    _working ? 'Working...' : 'Create Backup (.zip)',
                     style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: t.inkStrong,
+                    side: BorderSide(color: t.inkStrong.withValues(alpha: 0.35)),
+                    minimumSize: const Size(0, 48),
+                    shape: const StadiumBorder(),
+                  ),
+                  onPressed: _working ? null : _restoreZipBackup,
+                  icon: const Icon(Icons.restore_rounded, size: 18),
+                  label: const Text(
+                    'Restore Backup (.zip)',
+                    style: TextStyle(fontWeight: FontWeight.w700),
                   ),
                 ),
               ),
             ],
           ),
         ),
+        if (_statusMessage != null) ...[
+          const SizedBox(height: 12),
+          GlassCard(
+            borderRadius: 22,
+            child: Row(
+              children: [
+                Icon(Icons.check_circle_rounded, color: t.positive, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    _statusMessage!,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
         if (_error != null) ...[
           const SizedBox(height: 12),
           GlassCard(

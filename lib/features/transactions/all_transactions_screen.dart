@@ -18,10 +18,15 @@ class _AllTransactionsScreenState extends ConsumerState<AllTransactionsScreen> {
   static const int _pageSize = 20;
 
   final _scrollController = ScrollController();
+  final _searchController = TextEditingController();
   String _searchQuery = '';
   String _typeFilter = 'All';
   String _modeFilter = 'All';
   String _dateFilter = 'All Time';
+  DateTimeRange? _customRange;
+  int? _categoryFilterId;
+  bool _receiptsOnly = false;
+  String _sortBy = 'Newest';
   int _loadedCount = _pageSize;
 
   @override
@@ -33,6 +38,7 @@ class _AllTransactionsScreenState extends ConsumerState<AllTransactionsScreen> {
   @override
   void dispose() {
     _scrollController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
@@ -75,6 +81,32 @@ class _AllTransactionsScreenState extends ConsumerState<AllTransactionsScreen> {
     return '${d.day} ${months[d.month - 1]} ${d.year}';
   }
 
+  Future<void> _pickCustomDateRange() async {
+    final now = DateTime.now();
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2035),
+      initialDateRange: _customRange ??
+          DateTimeRange(
+            start: DateTime(now.year, now.month, 1),
+            end: now,
+          ),
+    );
+    if (picked == null) return;
+    setState(() {
+      _customRange = picked;
+      _dateFilter = 'Custom';
+      _resetPagination();
+    });
+  }
+
+  String _customRangeLabel() {
+    final r = _customRange;
+    if (r == null) return 'Custom';
+    return '${r.start.day}/${r.start.month} – ${r.end.day}/${r.end.month}';
+  }
+
   bool _matchesDateFilter(DateTime date) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -87,6 +119,12 @@ class _AllTransactionsScreenState extends ConsumerState<AllTransactionsScreen> {
         return !d.isBefore(monday) && !d.isAfter(today);
       case 'This Month':
         return d.year == today.year && d.month == today.month;
+      case 'Custom':
+        final r = _customRange;
+        if (r == null) return true;
+        final start = DateTime(r.start.year, r.start.month, r.start.day);
+        final end = DateTime(r.end.year, r.end.month, r.end.day);
+        return !d.isBefore(start) && !d.isAfter(end);
       default:
         return true;
     }
@@ -117,6 +155,12 @@ class _AllTransactionsScreenState extends ConsumerState<AllTransactionsScreen> {
       if (_modeFilter != 'All' && tx.paymentMode != _modeFilter) {
         return false;
       }
+      if (_categoryFilterId != null && tx.categoryId != _categoryFilterId) {
+        return false;
+      }
+      if (_receiptsOnly && (attachmentCounts[tx.id] ?? 0) == 0) {
+        return false;
+      }
       if (!_matchesDateFilter(tx.date)) return false;
       if (q.isEmpty) return true;
       final catName = categoryById[tx.categoryId]?.name.toLowerCase() ?? '';
@@ -124,6 +168,17 @@ class _AllTransactionsScreenState extends ConsumerState<AllTransactionsScreen> {
           catName.contains(q) ||
           tx.paymentMode.toLowerCase().contains(q);
     }).toList();
+
+    switch (_sortBy) {
+      case 'Oldest':
+        filtered.sort((a, b) => a.date.compareTo(b.date));
+      case 'Highest':
+        filtered.sort((a, b) => b.amount.compareTo(a.amount));
+      case 'Lowest':
+        filtered.sort((a, b) => a.amount.compareTo(b.amount));
+      default:
+        filtered.sort((a, b) => b.date.compareTo(a.date));
+    }
 
     double totalSpent = 0;
     double totalIncome = 0;
@@ -140,6 +195,9 @@ class _AllTransactionsScreenState extends ConsumerState<AllTransactionsScreen> {
     final hasActiveFilters = _typeFilter != 'All' ||
         _modeFilter != 'All' ||
         _dateFilter != 'All Time' ||
+        _categoryFilterId != null ||
+        _receiptsOnly ||
+        _sortBy != 'Newest' ||
         q.isNotEmpty;
 
     return Column(
@@ -155,15 +213,30 @@ class _AllTransactionsScreenState extends ConsumerState<AllTransactionsScreen> {
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: TextField(
+                  controller: _searchController,
                   onChanged: (v) => setState(() {
                     _searchQuery = v;
                     _resetPagination();
                   }),
                   decoration: InputDecoration(
-                    hintText: 'Search notes, Cash, UPI...',
+                    hintText: 'Search notes, category, Cash, UPI...',
                     hintStyle: TextStyle(color: t.textMuted, fontSize: 14),
                     prefixIcon:
                         Icon(Icons.search_rounded, size: 20, color: t.textMuted),
+                    suffixIcon: _searchQuery.isEmpty
+                        ? null
+                        : IconButton(
+                            icon: Icon(
+                              Icons.close_rounded,
+                              size: 18,
+                              color: t.textMuted,
+                            ),
+                            onPressed: () => setState(() {
+                              _searchController.clear();
+                              _searchQuery = '';
+                              _resetPagination();
+                            }),
+                          ),
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 18,
@@ -201,6 +274,13 @@ class _AllTransactionsScreenState extends ConsumerState<AllTransactionsScreen> {
                           _resetPagination();
                         }),
                       ),
+                    TxFilterPill(
+                      label: _dateFilter == 'Custom'
+                          ? _customRangeLabel()
+                          : 'Pick Dates',
+                      selected: _dateFilter == 'Custom',
+                      onTap: _pickCustomDateRange,
+                    ),
                   ],
                 ),
               ),
@@ -218,9 +298,59 @@ class _AllTransactionsScreenState extends ConsumerState<AllTransactionsScreen> {
                           _resetPagination();
                         }),
                       ),
+                    TxFilterPill(
+                      label: 'With Receipt',
+                      selected: _receiptsOnly,
+                      onTap: () => setState(() {
+                        _receiptsOnly = !_receiptsOnly;
+                        _resetPagination();
+                      }),
+                    ),
+                    const SizedBox(width: 4),
+                    for (final opt in const [
+                      'Newest',
+                      'Oldest',
+                      'Highest',
+                      'Lowest',
+                    ])
+                      TxFilterPill(
+                        label: 'Sort: $opt',
+                        selected: _sortBy == opt,
+                        onTap: () => setState(() {
+                          _sortBy = opt;
+                          _resetPagination();
+                        }),
+                      ),
                   ],
                 ),
               ),
+              if (categories.isNotEmpty) ...[
+                const SizedBox(height: 7),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      TxFilterPill(
+                        label: 'All Categories',
+                        selected: _categoryFilterId == null,
+                        onTap: () => setState(() {
+                          _categoryFilterId = null;
+                          _resetPagination();
+                        }),
+                      ),
+                      for (final cat in categories)
+                        TxFilterPill(
+                          label: cat.name,
+                          selected: _categoryFilterId == cat.id,
+                          onTap: () => setState(() {
+                            _categoryFilterId = cat.id;
+                            _resetPagination();
+                          }),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 10),
               TxSummaryStrip(
                 itemCount: filtered.length,
@@ -229,10 +359,15 @@ class _AllTransactionsScreenState extends ConsumerState<AllTransactionsScreen> {
                 symbol: symbol,
                 hasActiveFilters: hasActiveFilters,
                 onClear: () => setState(() {
+                  _searchController.clear();
                   _searchQuery = '';
                   _typeFilter = 'All';
                   _modeFilter = 'All';
                   _dateFilter = 'All Time';
+                  _customRange = null;
+                  _categoryFilterId = null;
+                  _receiptsOnly = false;
+                  _sortBy = 'Newest';
                   _resetPagination();
                 }),
               ),
@@ -268,8 +403,11 @@ class _AllTransactionsScreenState extends ConsumerState<AllTransactionsScreen> {
 
                     final tx = filtered[index];
                     final dateLabel = _formatDateLabel(tx.date);
-                    final showDateHeader = index == 0 ||
-                        _formatDateLabel(filtered[index - 1].date) != dateLabel;
+                    final showDateHeader =
+                        (_sortBy == 'Newest' || _sortBy == 'Oldest') &&
+                            (index == 0 ||
+                                _formatDateLabel(filtered[index - 1].date) !=
+                                    dateLabel);
 
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

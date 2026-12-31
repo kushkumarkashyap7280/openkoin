@@ -100,6 +100,7 @@ class HomeTransactionTile extends StatelessWidget {
     required this.symbol,
     required this.attachmentCount,
     required this.onTap,
+    this.onRepeat,
   });
 
   final Transaction tx;
@@ -107,6 +108,7 @@ class HomeTransactionTile extends StatelessWidget {
   final String symbol;
   final int attachmentCount;
   final VoidCallback onTap;
+  final VoidCallback? onRepeat;
 
   @override
   Widget build(BuildContext context) {
@@ -205,8 +207,32 @@ class HomeTransactionTile extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(width: 4),
-          Icon(Icons.chevron_right_rounded, size: 18, color: t.textMuted),
+          if (onRepeat != null) ...[
+            const SizedBox(width: 6),
+            GestureDetector(
+              onTap: onRepeat,
+              behavior: HitTestBehavior.opaque,
+              child: Tooltip(
+                message: 'Repeat for today',
+                child: Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: const Color(0xFFF1F3F8),
+                  ),
+                  child: Icon(
+                    Icons.replay_rounded,
+                    size: 16,
+                    color: t.textPrimary,
+                  ),
+                ),
+              ),
+            ),
+          ] else ...[
+            const SizedBox(width: 4),
+            Icon(Icons.chevron_right_rounded, size: 18, color: t.textMuted),
+          ],
         ],
       ),
     );

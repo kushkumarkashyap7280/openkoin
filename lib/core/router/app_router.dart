@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import '../../features/backup/backup_screen.dart';
-import '../../features/excel/excel_screen.dart';
+import '../../features/backup/data_backup_screen.dart';
 import '../../features/home/home_screen.dart';
 import '../../features/people/people_screen.dart';
 import '../../features/plan/plan_screen.dart';
@@ -56,12 +55,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const VaultScreen(),
           ),
           GoRoute(
+            path: '/data',
+            builder: (context, state) => const DataBackupScreen(initialTab: 0),
+          ),
+          GoRoute(
             path: '/excel',
-            builder: (context, state) => const ExcelScreen(),
+            builder: (context, state) => const DataBackupScreen(initialTab: 1),
           ),
           GoRoute(
             path: '/backup',
-            builder: (context, state) => const BackupScreen(),
+            builder: (context, state) => const DataBackupScreen(initialTab: 0),
           ),
           GoRoute(
             path: '/updates',

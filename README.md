@@ -17,12 +17,14 @@ An **open-source, 100% offline-first** Android expense manager with daily budget
 | ![Home](docs/screenshots/home.png) | ![Fast Entry](docs/screenshots/quick_add.png) | ![Plan](docs/screenshots/plan.png) | ![People](docs/screenshots/people.png) | ![Insights](docs/screenshots/stats.png) | ![App Lock](docs/screenshots/app_lock.png) |
 
 ## Features
-- **Simple Daily Home:** See **Left Today** (with unpaid monthly bills set aside automatically), quick **`+ Got Money`** / **`− Spent`** buttons, and a tappable weekly status strip.
-- **Fast Entry (`+`):** Cash & UPI buttons first, quick `+20/+50/+100/+200/+500/+1000` chips, optional math (`120+45`), date picker, and optional receipt photos/PDFs.
-- **Plan Hub:** Custom categories (name + color, zero clutter), **Auto-Split** plans, **Savings Goals** (`+ Save Money`), and **Monthly Bills** with **Undo**.
-- **People Ledger:** Track who owes you and who you owe with per-person entry history (`I Gave` / `I Took` / `Settled`) and copyable reminders.
-- **App Lock:** Salted PBKDF2 password/PIN lock with cooldown protection, auto-lock timeout, and fingerprint/biometric unlock.
-- **Sidebar Extras:** Spending Insights (Charts), Linked Receipts Vault, Multi-Sheet Excel (`.xlsx`) Import/Export, Offline `.zip` Backup, and optional GitHub Releases updater.
+- **Simple Daily Home:** See **Left Today** (tap for exact breakdown math), quick **`+ Got Money`** / **`− Spent`** buttons, **1-tap Quick Repeat** for frequent expenses, a **Repeat** button on recent entries, and an honest tappable weekly strip with under-budget streak (no fake green ticks on empty days).
+- **Android Home-Screen Widgets (Percentage-Only):** Two 100% offline widgets — **Daily Limit** (`% left` + status bar) and **Monthly Calendar** (color-coded `M–S` grid + summary) — never storing raw currency amounts in SharedPreferences.
+- **Fast Entry (`+`):** Cash & UPI buttons first, quick `+20/+50/+100/+200/+500/+1000` chips with haptic feedback, optional math (`120+45`), date picker, and collapsible **`+ Add note or receipt`** section.
+- **Full Filters & Drill-Down Everywhere:** Custom date range, category, payment mode, `With Receipt`, and sort in **All Transactions**; range filters + tap-for-details sheets in **Spending Insights**; search & status filters in **People Ledger**, **Receipt Vault**, **Goals**, and **Bills**.
+- **Plan Hub:** Custom categories (zero forced defaults), **Auto-Split** plans, **Savings Goals** (`All / Active / Done`), and **Monthly Bills** (`All / Unpaid / Paid` + live unpaid total + **Undo**).
+- **People Ledger:** Track who owes you and who you owe with per-person entry history (`I Gave` / `I Took` / `Settled`), search, clickable `Get`/`Owe` filters, and copyable reminders.
+- **Data & Backup:** Unified `.zip` Backup/Restore (with `manifest.json` schema version check, zip-slip protection & determinate progress bar) and multi-sheet **Excel (`.xlsx`)** Import/Export.
+- **App Lock & Settings:** Salted PBKDF2 password/PIN lock with cooldown protection, auto-lock timeout, fingerprint/biometric unlock, and optional **App Updates** inside Settings.
 
 ## Local Development
 ```bash

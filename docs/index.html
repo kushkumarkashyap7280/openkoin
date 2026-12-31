@@ -1630,12 +1630,12 @@
                   <path d="M9 20v-6h6v6" />
                 </svg>
               </div>
-              <h3>Daily Home</h3>
+              <h3>Daily Home &amp; Widgets</h3>
               <p>
-                Shows <strong>Left Today</strong> after reserving unpaid monthly
-                bills. Tap <strong>+ Got Money</strong> or
-                <strong>&minus; Spent</strong> right on the main card, or check
-                any day in the weekly strip.
+                Shows <strong>Left Today</strong> (tap for exact math),
+                <strong>1-tap Quick Repeat</strong> for daily expenses, and an
+                honest weekly strip — plus two percentage-only Android
+                home-screen widgets.
               </p>
             </article>
 
@@ -2223,10 +2223,13 @@
             assets: [],
             body: [
               "## Added",
-              "- Initial early-access baseline of OpenKoin (v0.0.1, Build 1).",
-              "- 100% offline-first expense manager with daily Left Today balance, quick cash/UPI entry, budgets, goals, bills, people ledger, app lock, receipt vault, Excel (.xlsx) import/export, and offline .zip backup.",
-              "## Status",
-              "- Early development version. Tagged GitHub Release APKs will appear here once published.",
+              "- Two percentage-only Android home-screen widgets (Daily Limit & Monthly Calendar) — 100% offline, zero raw amounts stored.",
+              "- 1-tap Quick Repeat chips, Repeat button on recent entries, haptic feedback, and calm under-budget streak pill.",
+              "- Cross-version Restore Backup (.zip) with manifest schema checking, zip-slip protection, and live progress bar.",
+              "- Custom Date Range, Category, With Receipt, Sort, and tap-for-details drill-down across Home, Transactions, Insights, People, Vault, Goals, and Bills.",
+              "## Changed",
+              "- Simplified drawer to 5 focused items, merged Backup + Excel into Data & Backup, moved App Updates into Settings, and trimmed onboarding to 2 steps.",
+              "- Fixed empty unlogged days to show neutral status instead of fake green checkmarks.",
             ].join("\n"),
           },
         ];

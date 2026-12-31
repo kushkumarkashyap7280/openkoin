@@ -10,11 +10,27 @@ import 'people_sheets.dart';
 import 'person_card.dart';
 import 'person_detail_screen.dart';
 
-class PeopleScreen extends ConsumerWidget {
+class PeopleScreen extends ConsumerStatefulWidget {
   const PeopleScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PeopleScreen> createState() => _PeopleScreenState();
+}
+
+class _PeopleScreenState extends ConsumerState<PeopleScreen> {
+  final _searchController = TextEditingController();
+  String _searchQuery = '';
+  String _statusFilter = 'All';
+  String _sortBy = 'Highest';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final t = context.koinTheme;
     final symbol = ref.watch(currencySymbolProvider);
     final people = ref.watch(peopleProvider).valueOrNull ?? const [];
@@ -26,6 +42,30 @@ class PeopleScreen extends ConsumerWidget {
       t.pastelMint,
       t.pastelBlue,
     ];
+
+    final q = _searchQuery.trim().toLowerCase();
+    final filtered = summary.peopleBalances.where((pb) {
+      if (_statusFilter == 'To Get' && pb.netBalance <= 0) return false;
+      if (_statusFilter == 'To Pay' && pb.netBalance >= 0) return false;
+      if (_statusFilter == 'Settled' && pb.netBalance != 0) return false;
+      if (q.isEmpty) return true;
+      return pb.person.name.toLowerCase().contains(q) ||
+          pb.person.phone.toLowerCase().contains(q);
+    }).toList();
+
+    if (_sortBy == 'Name') {
+      filtered.sort(
+        (a, b) => a.person.name.toLowerCase().compareTo(
+              b.person.name.toLowerCase(),
+            ),
+      );
+    } else {
+      filtered.sort(
+        (a, b) => b.netBalance.abs().compareTo(a.netBalance.abs()),
+      );
+    }
+
+    final hasActiveFilters = _statusFilter != 'All' || q.isNotEmpty;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 6, 18, 130),
@@ -59,12 +99,47 @@ class PeopleScreen extends ConsumerWidget {
                         color: t.onHero,
                       ),
                     ),
-                    Text(
-                      'Get ${formatMoney(summary.totalToReceive, symbol)} • Owe ${formatMoney(summary.totalToPay, symbol)}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: t.onHero.withValues(alpha: 0.8),
-                      ),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        GestureDetector(
+                          onTap: () => setState(() => _statusFilter =
+                              _statusFilter == 'To Get' ? 'All' : 'To Get'),
+                          child: Text(
+                            'Get ${formatMoney(summary.totalToReceive, symbol)}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: t.onHero.withValues(alpha: 0.85),
+                              decoration: _statusFilter == 'To Get'
+                                  ? TextDecoration.underline
+                                  : TextDecoration.none,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          '•',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: t.onHero.withValues(alpha: 0.6),
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: () => setState(() => _statusFilter =
+                              _statusFilter == 'To Pay' ? 'All' : 'To Pay'),
+                          child: Text(
+                            'Owe ${formatMoney(summary.totalToPay, symbol)}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: t.onHero.withValues(alpha: 0.85),
+                              decoration: _statusFilter == 'To Pay'
+                                  ? TextDecoration.underline
+                                  : TextDecoration.none,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
@@ -99,6 +174,70 @@ class PeopleScreen extends ConsumerWidget {
             ],
           ),
         ),
+        if (summary.peopleBalances.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Container(
+            decoration: BoxDecoration(
+              color: const Color(0xFFF0F1F5),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: TextField(
+              controller: _searchController,
+              onChanged: (v) => setState(() => _searchQuery = v),
+              decoration: InputDecoration(
+                hintText: 'Search name or phone...',
+                hintStyle: TextStyle(color: t.textMuted, fontSize: 13.5),
+                prefixIcon:
+                    Icon(Icons.search_rounded, size: 19, color: t.textMuted),
+                suffixIcon: _searchQuery.isEmpty
+                    ? null
+                    : IconButton(
+                        icon: Icon(
+                          Icons.close_rounded,
+                          size: 18,
+                          color: t.textMuted,
+                        ),
+                        onPressed: () => setState(() {
+                          _searchController.clear();
+                          _searchQuery = '';
+                        }),
+                      ),
+                border: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final opt in const ['All', 'To Get', 'To Pay', 'Settled'])
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: _PeopleFilterPill(
+                      label: opt,
+                      selected: _statusFilter == opt,
+                      onTap: () => setState(() => _statusFilter = opt),
+                    ),
+                  ),
+                const SizedBox(width: 4),
+                for (final opt in const ['Highest', 'Name'])
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: _PeopleFilterPill(
+                      label: 'Sort: $opt',
+                      selected: _sortBy == opt,
+                      onTap: () => setState(() => _sortBy = opt),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 14),
         if (summary.peopleBalances.isEmpty)
           GlassCard(
@@ -109,14 +248,44 @@ class PeopleScreen extends ConsumerWidget {
               style: TextStyle(fontSize: 13, color: t.textMuted),
               textAlign: TextAlign.center,
             ),
+          )
+        else if (filtered.isEmpty)
+          GlassCard(
+            borderRadius: 26,
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              children: [
+                Text(
+                  'No matching contacts',
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                if (hasActiveFilters)
+                  OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      shape: const StadiumBorder(),
+                      foregroundColor: t.textPrimary,
+                    ),
+                    onPressed: () => setState(() {
+                      _searchController.clear();
+                      _searchQuery = '';
+                      _statusFilter = 'All';
+                    }),
+                    child: const Text('Clear Filters'),
+                  ),
+              ],
+            ),
           ),
-        for (var i = 0; i < summary.peopleBalances.length; i++) ...[
+        for (var i = 0; i < filtered.length; i++) ...[
           PersonCard(
-            pb: summary.peopleBalances[i],
+            pb: filtered[i],
             symbol: symbol,
             cardTint: cardColors[i % cardColors.length],
             onAddEntry: () {
-              final pb = summary.peopleBalances[i];
+              final pb = filtered[i];
               final tint = cardColors[i % cardColors.length];
               Navigator.of(context, rootNavigator: true).push(
                 MaterialPageRoute<void>(
@@ -130,11 +299,11 @@ class PeopleScreen extends ConsumerWidget {
             onSettle: () => showLedgerEntrySheet(
               context,
               ref,
-              summary.peopleBalances[i],
+              filtered[i],
               initialType: 'settlement',
             ),
             onCopyReminder: () {
-              final pb = summary.peopleBalances[i];
+              final pb = filtered[i];
               final amt = formatMoney(pb.netBalance.abs(), symbol);
               final msg = pb.netBalance >= 0
                   ? 'Hi ${pb.person.name}, friendly reminder about $amt pending.'
@@ -150,6 +319,47 @@ class PeopleScreen extends ConsumerWidget {
           const SizedBox(height: 12),
         ],
       ],
+    );
+  }
+}
+
+class _PeopleFilterPill extends StatelessWidget {
+  const _PeopleFilterPill({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.koinTheme;
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected ? t.inkStrong : Colors.white,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: selected
+                ? t.inkStrong
+                : const Color(0xFF0F172A).withValues(alpha: 0.10),
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: selected ? t.onInk : t.textPrimary,
+          ),
+        ),
+      ),
     );
   }
 }

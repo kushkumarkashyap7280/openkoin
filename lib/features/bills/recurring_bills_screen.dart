@@ -8,8 +8,16 @@ import '../../shared/widgets/confirm_dialog.dart';
 import '../../shared/widgets/glass_widgets.dart';
 import '../../shared/widgets/slide_up_page.dart';
 
-class RecurringBillsScreen extends ConsumerWidget {
+class RecurringBillsScreen extends ConsumerStatefulWidget {
   const RecurringBillsScreen({super.key});
+
+  @override
+  ConsumerState<RecurringBillsScreen> createState() =>
+      _RecurringBillsScreenState();
+}
+
+class _RecurringBillsScreenState extends ConsumerState<RecurringBillsScreen> {
+  String _statusFilter = 'All';
 
   static const _starterBills = [
     'Mobile Recharge',
@@ -127,13 +135,22 @@ class RecurringBillsScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final t = context.koinTheme;
     final symbol = ref.watch(currencySymbolProvider);
     final code = ref.watch(currencyCodeProvider);
-    final bills = ref.watch(recurringBillsProvider).valueOrNull ?? const [];
+    final allBills = ref.watch(recurringBillsProvider).valueOrNull ?? const [];
     final monthKey = _currentMonthKey();
     final todayDay = DateTime.now().day;
+    final unpaidTotal = allBills
+        .where((b) => b.lastPaidMonth != monthKey)
+        .fold<double>(0, (s, b) => s + b.amount);
+    final bills = allBills.where((b) {
+      final isPaid = b.lastPaidMonth == monthKey;
+      if (_statusFilter == 'Unpaid' && isPaid) return false;
+      if (_statusFilter == 'Paid' && !isPaid) return false;
+      return true;
+    }).toList();
     final tints = [t.pastelOrange, t.pastelLilac, t.pastelMint, t.pastelBlue];
 
     return ListView(
@@ -152,7 +169,7 @@ class RecurringBillsScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${bills.length} Monthly Bills',
+                      '${allBills.length} Monthly ${allBills.length == 1 ? 'Bill' : 'Bills'}',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w900,
@@ -160,10 +177,15 @@ class RecurringBillsScreen extends ConsumerWidget {
                       ),
                     ),
                     Text(
-                      'One tap marks paid & saves the entry.',
+                      allBills.isEmpty
+                          ? 'One tap marks paid & saves the entry.'
+                          : '${formatMoney(unpaidTotal, symbol)} unpaid this month',
                       style: TextStyle(
                         fontSize: 12,
-                        color: t.onHero.withValues(alpha: 0.78),
+                        fontWeight: allBills.isEmpty
+                            ? FontWeight.w400
+                            : FontWeight.w600,
+                        color: t.onHero.withValues(alpha: 0.8),
                       ),
                     ),
                   ],
@@ -199,8 +221,49 @@ class RecurringBillsScreen extends ConsumerWidget {
             ],
           ),
         ),
+        if (allBills.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              for (final opt in const ['All', 'Unpaid', 'Paid'])
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: GestureDetector(
+                    onTap: () => setState(() => _statusFilter = opt),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 160),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _statusFilter == opt
+                            ? t.inkStrong
+                            : Colors.white,
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: _statusFilter == opt
+                              ? t.inkStrong
+                              : const Color(0xFF0F172A).withValues(alpha: 0.10),
+                        ),
+                      ),
+                      child: Text(
+                        opt,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color:
+                              _statusFilter == opt ? t.onInk : t.textPrimary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
         const SizedBox(height: 14),
-        if (bills.isEmpty)
+        if (allBills.isEmpty)
           GlassCard(
             borderRadius: 26,
             padding: const EdgeInsets.all(22),
@@ -228,6 +291,16 @@ class RecurringBillsScreen extends ConsumerWidget {
                   }).toList(),
                 ),
               ],
+            ),
+          )
+        else if (bills.isEmpty)
+          GlassCard(
+            borderRadius: 26,
+            padding: const EdgeInsets.all(22),
+            child: Text(
+              'No $_statusFilter bills this month.',
+              style: TextStyle(fontSize: 13, color: t.textMuted),
+              textAlign: TextAlign.center,
             ),
           ),
         for (var i = 0; i < bills.length; i++) ...[
