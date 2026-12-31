@@ -38,4 +38,33 @@ void main() {
     expect(range.end.day, 20);
     expect(range.contains(DateTime(2026, 12, 15)), isTrue);
   });
+
+  test('daily range spans only today', () {
+    final range = resolveBudgetRange(
+      const BudgetPeriodConfig(mode: BudgetPeriodMode.daily),
+      now: DateTime(2026, 12, 31, 14),
+    );
+    expect(range.start, DateTime(2026, 12, 31));
+    expect(range.totalDays, 1);
+    expect(range.daysLeft(DateTime(2026, 12, 31)), 1);
+  });
+
+  test('monthly range clamps start to trackingStartDate inside first month', () {
+    final rangeDec = resolveBudgetRange(
+      const BudgetPeriodConfig(mode: BudgetPeriodMode.monthly),
+      now: DateTime(2026, 12, 31),
+      trackingStartDate: DateTime(2026, 12, 22),
+    );
+    expect(rangeDec.start, DateTime(2026, 12, 22));
+    expect(rangeDec.totalDays, 10);
+
+    // Next month restores the full 1 Jan – 31 Jan window automatically
+    final rangeJan = resolveBudgetRange(
+      const BudgetPeriodConfig(mode: BudgetPeriodMode.monthly),
+      now: DateTime(2027, 1, 5),
+      trackingStartDate: DateTime(2026, 12, 22),
+    );
+    expect(rangeJan.start, DateTime(2027, 1, 1));
+    expect(rangeJan.totalDays, 31);
+  });
 }

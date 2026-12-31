@@ -37,19 +37,49 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
-    // Step 2: Monthly target & theme
-    expect(find.text('Monthly Target & Theme'), findsOneWidget);
+    // Step 2: Flexible Start From Today setup
+    expect(find.text('Start From Today'), findsOneWidget);
+    expect(find.byKey(const Key('onboarding_mode_daily')), findsOneWidget);
+    expect(find.byKey(const Key('onboarding_mode_weekly')), findsOneWidget);
+    expect(find.byKey(const Key('onboarding_mode_monthly')), findsOneWidget);
     await tester.enterText(
         find.byKey(const Key('monthly_target_input')), '30000');
     await tester.tap(find.text('Start Using OpenKoin'));
     await tester.pumpAndSettle();
 
-    // Arrives at Home shell with persisted currency & target
+    // Arrives at Home shell with persisted currency, target, and start-today strip
     expect(find.text('OpenKoin'), findsOneWidget);
-    expect(find.textContaining('€30,000'), findsOneWidget);
+    expect(find.textContaining('€30,000'), findsWidgets);
     expect(find.text('Left Today'), findsOneWidget);
+    expect(find.textContaining('Started today'), findsOneWidget);
+    expect(find.text('Not logged'), findsOneWidget);
     expect(find.text('Got Money'), findsOneWidget);
     expect(find.text('Spent'), findsWidgets);
+
+    await _disposeDbAndTree(tester, db);
+  });
+
+  testWidgets('Onboarding Skip limit for now opens Home in tracking-only mode',
+      (tester) async {
+    final db = _createTestDb();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [appDatabaseProvider.overrideWithValue(db)],
+        child: const OpenKoinApp(),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 1000));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('onboarding_skip_limit_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('No limit set • Tap to set'), findsOneWidget);
+    expect(find.text('Spent Today'), findsOneWidget);
+    expect(find.textContaining('Started today'), findsOneWidget);
 
     await _disposeDbAndTree(tester, db);
   });

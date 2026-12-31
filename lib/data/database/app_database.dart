@@ -27,6 +27,7 @@ class AppSettings extends Table {
   DateTimeColumn get budgetCustomEnd => dateTime().nullable()();
   BoolColumn get budgetAutoRepeat =>
       boolean().withDefault(const Constant(true))();
+  DateTimeColumn get trackingStartDate => dateTime().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -136,7 +137,7 @@ class AppDatabase extends _$AppDatabase {
       : super(executor ?? driftDatabase(name: 'openkoin_db'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -155,6 +156,9 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(appSettings, appSettings.appLockPasswordHash);
             await m.addColumn(appSettings, appSettings.appLockBiometricEnabled);
             await m.addColumn(appSettings, appSettings.appLockTimeoutSeconds);
+          }
+          if (from < 4) {
+            await m.addColumn(appSettings, appSettings.trackingStartDate);
           }
         },
         beforeOpen: (details) async {
@@ -220,18 +224,40 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
+  Future<void> updateTrackingStartDate(DateTime? date) async {
+    final normalized =
+        date == null ? null : DateTime(date.year, date.month, date.day);
+    await (update(appSettings)..where((t) => t.id.equals(1))).write(
+      AppSettingsCompanion(trackingStartDate: Value(normalized)),
+    );
+  }
+
   Future<void> completeOnboarding({
     required String currencySymbol,
     required String currencyCode,
     required double monthlyTarget,
     required String themePalette,
+    DateTime? trackingStartDate,
+    String? budgetPeriodMode,
   }) async {
+    final now = DateTime.now();
+    final start = trackingStartDate == null
+        ? DateTime(now.year, now.month, now.day)
+        : DateTime(
+            trackingStartDate.year,
+            trackingStartDate.month,
+            trackingStartDate.day,
+          );
     await (update(appSettings)..where((t) => t.id.equals(1))).write(
       AppSettingsCompanion(
         currencySymbol: Value(currencySymbol.trim()),
         currencyCode: Value(currencyCode.trim().toUpperCase()),
         monthlyTarget: Value(monthlyTarget),
         themePalette: Value(themePalette),
+        trackingStartDate: Value(start),
+        budgetPeriodMode: budgetPeriodMode != null
+            ? Value(budgetPeriodMode)
+            : const Value.absent(),
         onboardingCompleted: const Value(true),
       ),
     );

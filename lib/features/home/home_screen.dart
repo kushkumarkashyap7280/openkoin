@@ -124,6 +124,7 @@ class HomeScreen extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(18, 4, 18, 130),
       children: [
         HomeDailyHeroCard(
+          hasTarget: daily.hasTarget,
           dailyLeft: daily.dailyLeft,
           todayIncome: daily.todayIncome,
           todaySpent: daily.todaySpent,
@@ -132,19 +133,21 @@ class HomeScreen extends ConsumerWidget {
           periodLabel: periodConfig.mode.label,
           daysLeft: daysLeft,
           symbol: symbol,
-          onTapDetails: () => _showDailyLimitBreakdown(
-            context,
-            target: target,
-            unpaidBillsTotal: daily.unpaidBillsTotal,
-            totalDays: range.totalDays,
-            daysLeft: daysLeft,
-            dailyLimit: daily.dailyLimit,
-            todaySpent: daily.todaySpent,
-            todayIncome: daily.todayIncome,
-            dailyLeft: daily.dailyLeft,
-            periodLabel: periodConfig.mode.label,
-            symbol: symbol,
-          ),
+          onTapDetails: daily.hasTarget
+              ? () => _showDailyLimitBreakdown(
+                    context,
+                    target: target,
+                    unpaidBillsTotal: daily.unpaidBillsTotal,
+                    totalDays: range.totalDays,
+                    daysLeft: daysLeft,
+                    dailyLimit: daily.dailyLimit,
+                    todaySpent: daily.todaySpent,
+                    todayIncome: daily.todayIncome,
+                    dailyLeft: daily.dailyLeft,
+                    periodLabel: periodConfig.mode.label,
+                    symbol: symbol,
+                  )
+              : () => context.go('/settings'),
           onAddIncome: () {
             HapticFeedback.lightImpact();
             showQuickAddSheet(context, initialType: 'income');
@@ -180,6 +183,8 @@ class HomeScreen extends ConsumerWidget {
           dailyLimit: daily.dailyLimit,
           symbol: symbol,
           streakDays: streakDays,
+          trackingStartDate: settings?.trackingStartDate,
+          referenceDate: now,
           onTapDay: (weekdayIndex) => _showDayDetailsSheet(
             context,
             now: now,

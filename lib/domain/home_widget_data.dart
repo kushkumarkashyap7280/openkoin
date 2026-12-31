@@ -78,16 +78,35 @@ HomeWidgetPayload buildHomeWidgetPayload({
   required List<RecurringBill> bills,
   required List<Transaction> allTransactions,
   required DateTime now,
+  DateTime? trackingStartDate,
 }) {
   final today = DateTime(now.year, now.month, now.day);
   final daysInMonth = DateTime(now.year, now.month + 1, 0).day;
   final monthKey = '${now.year}-${now.month.toString().padLeft(2, '0')}';
   final unpaidBillsTotal = computeUnpaidBillsTotal(bills, monthKey);
-  final dailyLimit = computeSpendableDailyLimit(
-    target: monthlyTarget,
-    unpaidBillsTotal: unpaidBillsTotal,
-    totalDays: daysInMonth,
-  );
+  final startFloor = trackingStartDate == null
+      ? null
+      : DateTime(
+          trackingStartDate.year,
+          trackingStartDate.month,
+          trackingStartDate.day,
+        );
+  final firstOfMonth = DateTime(now.year, now.month, 1);
+  final lastOfMonth = DateTime(now.year, now.month, daysInMonth);
+  final effectiveStart = (startFloor != null &&
+          startFloor.isAfter(firstOfMonth) &&
+          !startFloor.isAfter(lastOfMonth))
+      ? startFloor
+      : firstOfMonth;
+  final effectiveTotalDays =
+      (lastOfMonth.difference(effectiveStart).inDays + 1).clamp(1, daysInMonth);
+  final dailyLimit = monthlyTarget <= 0
+      ? 0.0
+      : computeSpendableDailyLimit(
+          target: monthlyTarget,
+          unpaidBillsTotal: unpaidBillsTotal,
+          totalDays: effectiveTotalDays,
+        );
   final daysLeft = (daysInMonth - now.day + 1).clamp(1, daysInMonth);
 
   final spentByDay = <int, double>{};
@@ -115,7 +134,14 @@ HomeWidgetPayload buildHomeWidgetPayload({
   final String dailyHeadline;
   final String dailySubline;
 
-  if (dailyLimit <= 0) {
+  if (monthlyTarget <= 0) {
+    dailyUsedPct = 0;
+    dailyLeftPct = 0;
+    dailyProgress = 0;
+    dailyStatus = 'idle';
+    dailyHeadline = 'No limit set';
+    dailySubline = 'Open app to add a limit • $daysLeft d left';
+  } else if (dailyLimit <= 0) {
     dailyUsedPct = todaySpent > 0 ? 100 : 0;
     dailyLeftPct = 0;
     dailyProgress = todaySpent > 0 ? 100 : 0;
@@ -150,7 +176,6 @@ HomeWidgetPayload buildHomeWidgetPayload({
       : ((monthSpent / monthlyTarget) * 100).round().clamp(0, 999);
 
   // Build 42-cell Monday-first calendar grid
-  final firstOfMonth = DateTime(now.year, now.month, 1);
   final leadingEmpty = firstOfMonth.weekday - 1; // Monday = 1 -> 0 empty
   final cells = <String>[];
   int onTrack = 0;
@@ -168,6 +193,8 @@ HomeWidgetPayload buildHomeWidgetPayload({
     String status;
 
     if (cellDate.isAfter(today)) {
+      status = 'f';
+    } else if (startFloor != null && cellDate.isBefore(startFloor)) {
       status = 'f';
     } else if (earliestTxDate == null || cellDate.isBefore(earliestTxDate)) {
       status = 'f';

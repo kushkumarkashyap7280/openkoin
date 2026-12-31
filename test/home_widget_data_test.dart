@@ -100,4 +100,32 @@ void main() {
     expect(payload.dailyProgress, 100);
     expect(payload.dailyHeadline, '25% over');
   });
+
+  test('shows No limit set and clamps pre-start days when trackingStartDate is set', () {
+    final noLimit = buildHomeWidgetPayload(
+      monthlyTarget: 0,
+      bills: const [],
+      allTransactions: [
+        _tx(id: 1, amount: 300, date: DateTime(2026, 12, 31)),
+      ],
+      now: DateTime(2026, 12, 31),
+      trackingStartDate: DateTime(2026, 12, 31),
+    );
+    expect(noLimit.dailyStatus, 'idle');
+    expect(noLimit.dailyHeadline, 'No limit set');
+
+    // Started Dec 22 -> 10 remaining days in Dec, so ₹5,000 target = ₹500/day
+    final midMonth = buildHomeWidgetPayload(
+      monthlyTarget: 5000,
+      bills: const [],
+      allTransactions: [
+        _tx(id: 1, amount: 250, date: DateTime(2026, 12, 22)),
+      ],
+      now: DateTime(2026, 12, 22),
+      trackingStartDate: DateTime(2026, 12, 22),
+    );
+    expect(midMonth.dailyUsedPct, 50);
+    expect(midMonth.dailyLeftPct, 50);
+    expect(midMonth.dailyStatus, 'ok');
+  });
 }

@@ -1,8 +1,9 @@
 import 'dart:math' as math;
 
 enum BudgetPeriodMode {
-  monthly('Monthly'),
+  daily('Daily'),
   weekly('Weekly'),
+  monthly('Monthly'),
   custom('Custom');
 
   const BudgetPeriodMode(this.label);
@@ -74,32 +75,66 @@ String _shortDate(DateTime d) {
 }
 
 /// Resolves the active inclusive budget date window for [config] relative to [now].
+///
+/// When [trackingStartDate] falls inside the current monthly or weekly window,
+/// the period starts on [trackingStartDate] so mid-month starters aren't
+/// penalized for days before they began using OpenKoin.
 ActiveBudgetRange resolveBudgetRange(
   BudgetPeriodConfig config, {
   DateTime? now,
+  DateTime? trackingStartDate,
 }) {
   final ref = now ?? DateTime.now();
   final today = DateTime(ref.year, ref.month, ref.day);
+  final startFloor = trackingStartDate == null
+      ? null
+      : DateTime(
+          trackingStartDate.year,
+          trackingStartDate.month,
+          trackingStartDate.day,
+        );
 
   switch (config.mode) {
+    case BudgetPeriodMode.daily:
+      final end = DateTime(today.year, today.month, today.day, 23, 59, 59);
+      return ActiveBudgetRange(
+        start: today,
+        end: end,
+        label: 'Today (${_shortDate(today)})',
+      );
+
     case BudgetPeriodMode.monthly:
-      final start = DateTime(ref.year, ref.month, 1);
+      var start = DateTime(ref.year, ref.month, 1);
       final lastDay = DateTime(ref.year, ref.month + 1, 0);
+      if (startFloor != null &&
+          startFloor.isAfter(start) &&
+          !startFloor.isAfter(lastDay)) {
+        start = startFloor;
+      }
       final end = DateTime(lastDay.year, lastDay.month, lastDay.day, 23, 59, 59);
       return ActiveBudgetRange(
         start: start,
         end: end,
-        label: '${_shortDate(start)} – ${_shortDate(lastDay)}',
+        label: start == lastDay
+            ? _shortDate(start)
+            : '${_shortDate(start)} – ${_shortDate(lastDay)}',
       );
 
     case BudgetPeriodMode.weekly:
-      final start = today.subtract(Duration(days: today.weekday - 1));
+      var start = today.subtract(Duration(days: today.weekday - 1));
       final lastDay = start.add(const Duration(days: 6));
+      if (startFloor != null &&
+          startFloor.isAfter(start) &&
+          !startFloor.isAfter(lastDay)) {
+        start = startFloor;
+      }
       final end = DateTime(lastDay.year, lastDay.month, lastDay.day, 23, 59, 59);
       return ActiveBudgetRange(
         start: start,
         end: end,
-        label: 'Week: ${_shortDate(start)} – ${_shortDate(lastDay)}',
+        label: start == lastDay
+            ? 'Week: ${_shortDate(start)}'
+            : 'Week: ${_shortDate(start)} – ${_shortDate(lastDay)}',
       );
 
     case BudgetPeriodMode.custom:

@@ -4,6 +4,7 @@ import 'budget_calculator.dart';
 /// Pure snapshot of today's spending status and weekly spend buckets for Home.
 class DailyHomeSnapshot {
   const DailyHomeSnapshot({
+    required this.hasTarget,
     required this.dailyLimit,
     required this.todaySpent,
     required this.todayIncome,
@@ -14,6 +15,7 @@ class DailyHomeSnapshot {
     required this.dailySpendByWeekday,
   });
 
+  final bool hasTarget;
   final double dailyLimit;
   final double todaySpent;
   final double todayIncome;
@@ -36,12 +38,15 @@ DailyHomeSnapshot computeDailyHomeSnapshot({
   final today = DateTime(now.year, now.month, now.day);
   final monthKey = '${now.year}-${now.month.toString().padLeft(2, '0')}';
   final unpaidBillsTotal = computeUnpaidBillsTotal(bills, monthKey);
-  final dailyLimit = computeSpendableDailyLimit(
-    target: target,
-    unpaidBillsTotal: unpaidBillsTotal,
-    totalDays: totalDays,
-  );
-  final spendableLeft = remainingTarget - unpaidBillsTotal;
+  final hasTarget = target > 0;
+  final dailyLimit = hasTarget
+      ? computeSpendableDailyLimit(
+          target: target,
+          unpaidBillsTotal: unpaidBillsTotal,
+          totalDays: totalDays,
+        )
+      : 0.0;
+  final spendableLeft = hasTarget ? remainingTarget - unpaidBillsTotal : 0.0;
 
   double todaySpent = 0;
   double todayIncome = 0;
@@ -61,11 +66,13 @@ DailyHomeSnapshot computeDailyHomeSnapshot({
     }
   }
 
-  final dailyLeft = dailyLimit - todaySpent;
-  final todayRatio =
-      dailyLimit <= 0 ? 0.0 : (todaySpent / dailyLimit).clamp(0.0, 1.0);
+  final dailyLeft = hasTarget ? dailyLimit - todaySpent : 0.0;
+  final todayRatio = (!hasTarget || dailyLimit <= 0)
+      ? 0.0
+      : (todaySpent / dailyLimit).clamp(0.0, 1.0);
 
   return DailyHomeSnapshot(
+    hasTarget: hasTarget,
     dailyLimit: dailyLimit,
     todaySpent: todaySpent,
     todayIncome: todayIncome,

@@ -196,6 +196,18 @@ class $AppSettingsTable extends AppSettings
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _trackingStartDateMeta = const VerificationMeta(
+    'trackingStartDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> trackingStartDate =
+      GeneratedColumn<DateTime>(
+        'tracking_start_date',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -213,6 +225,7 @@ class $AppSettingsTable extends AppSettings
     budgetCustomStart,
     budgetCustomEnd,
     budgetAutoRepeat,
+    trackingStartDate,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -355,6 +368,15 @@ class $AppSettingsTable extends AppSettings
         ),
       );
     }
+    if (data.containsKey('tracking_start_date')) {
+      context.handle(
+        _trackingStartDateMeta,
+        trackingStartDate.isAcceptableOrUnknown(
+          data['tracking_start_date']!,
+          _trackingStartDateMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -424,6 +446,10 @@ class $AppSettingsTable extends AppSettings
         DriftSqlType.bool,
         data['${effectivePrefix}budget_auto_repeat'],
       )!,
+      trackingStartDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}tracking_start_date'],
+      ),
     );
   }
 
@@ -449,6 +475,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
   final DateTime? budgetCustomStart;
   final DateTime? budgetCustomEnd;
   final bool budgetAutoRepeat;
+  final DateTime? trackingStartDate;
   const AppSetting({
     required this.id,
     required this.currencySymbol,
@@ -465,6 +492,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     this.budgetCustomStart,
     this.budgetCustomEnd,
     required this.budgetAutoRepeat,
+    this.trackingStartDate,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -490,6 +518,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       map['budget_custom_end'] = Variable<DateTime>(budgetCustomEnd);
     }
     map['budget_auto_repeat'] = Variable<bool>(budgetAutoRepeat);
+    if (!nullToAbsent || trackingStartDate != null) {
+      map['tracking_start_date'] = Variable<DateTime>(trackingStartDate);
+    }
     return map;
   }
 
@@ -516,6 +547,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
           ? const Value.absent()
           : Value(budgetCustomEnd),
       budgetAutoRepeat: Value(budgetAutoRepeat),
+      trackingStartDate: trackingStartDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(trackingStartDate),
     );
   }
 
@@ -550,6 +584,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       ),
       budgetCustomEnd: serializer.fromJson<DateTime?>(json['budgetCustomEnd']),
       budgetAutoRepeat: serializer.fromJson<bool>(json['budgetAutoRepeat']),
+      trackingStartDate: serializer.fromJson<DateTime?>(
+        json['trackingStartDate'],
+      ),
     );
   }
   @override
@@ -573,6 +610,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       'budgetCustomStart': serializer.toJson<DateTime?>(budgetCustomStart),
       'budgetCustomEnd': serializer.toJson<DateTime?>(budgetCustomEnd),
       'budgetAutoRepeat': serializer.toJson<bool>(budgetAutoRepeat),
+      'trackingStartDate': serializer.toJson<DateTime?>(trackingStartDate),
     };
   }
 
@@ -592,6 +630,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     Value<DateTime?> budgetCustomStart = const Value.absent(),
     Value<DateTime?> budgetCustomEnd = const Value.absent(),
     bool? budgetAutoRepeat,
+    Value<DateTime?> trackingStartDate = const Value.absent(),
   }) => AppSetting(
     id: id ?? this.id,
     currencySymbol: currencySymbol ?? this.currencySymbol,
@@ -615,6 +654,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
         ? budgetCustomEnd.value
         : this.budgetCustomEnd,
     budgetAutoRepeat: budgetAutoRepeat ?? this.budgetAutoRepeat,
+    trackingStartDate: trackingStartDate.present
+        ? trackingStartDate.value
+        : this.trackingStartDate,
   );
   AppSetting copyWithCompanion(AppSettingsCompanion data) {
     return AppSetting(
@@ -661,6 +703,9 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
       budgetAutoRepeat: data.budgetAutoRepeat.present
           ? data.budgetAutoRepeat.value
           : this.budgetAutoRepeat,
+      trackingStartDate: data.trackingStartDate.present
+          ? data.trackingStartDate.value
+          : this.trackingStartDate,
     );
   }
 
@@ -681,7 +726,8 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
           ..write('budgetPeriodMode: $budgetPeriodMode, ')
           ..write('budgetCustomStart: $budgetCustomStart, ')
           ..write('budgetCustomEnd: $budgetCustomEnd, ')
-          ..write('budgetAutoRepeat: $budgetAutoRepeat')
+          ..write('budgetAutoRepeat: $budgetAutoRepeat, ')
+          ..write('trackingStartDate: $trackingStartDate')
           ..write(')'))
         .toString();
   }
@@ -703,6 +749,7 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
     budgetCustomStart,
     budgetCustomEnd,
     budgetAutoRepeat,
+    trackingStartDate,
   );
   @override
   bool operator ==(Object other) =>
@@ -722,7 +769,8 @@ class AppSetting extends DataClass implements Insertable<AppSetting> {
           other.budgetPeriodMode == this.budgetPeriodMode &&
           other.budgetCustomStart == this.budgetCustomStart &&
           other.budgetCustomEnd == this.budgetCustomEnd &&
-          other.budgetAutoRepeat == this.budgetAutoRepeat);
+          other.budgetAutoRepeat == this.budgetAutoRepeat &&
+          other.trackingStartDate == this.trackingStartDate);
 }
 
 class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
@@ -741,6 +789,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
   final Value<DateTime?> budgetCustomStart;
   final Value<DateTime?> budgetCustomEnd;
   final Value<bool> budgetAutoRepeat;
+  final Value<DateTime?> trackingStartDate;
   const AppSettingsCompanion({
     this.id = const Value.absent(),
     this.currencySymbol = const Value.absent(),
@@ -757,6 +806,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     this.budgetCustomStart = const Value.absent(),
     this.budgetCustomEnd = const Value.absent(),
     this.budgetAutoRepeat = const Value.absent(),
+    this.trackingStartDate = const Value.absent(),
   });
   AppSettingsCompanion.insert({
     this.id = const Value.absent(),
@@ -774,6 +824,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     this.budgetCustomStart = const Value.absent(),
     this.budgetCustomEnd = const Value.absent(),
     this.budgetAutoRepeat = const Value.absent(),
+    this.trackingStartDate = const Value.absent(),
   });
   static Insertable<AppSetting> custom({
     Expression<int>? id,
@@ -791,6 +842,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     Expression<DateTime>? budgetCustomStart,
     Expression<DateTime>? budgetCustomEnd,
     Expression<bool>? budgetAutoRepeat,
+    Expression<DateTime>? trackingStartDate,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -812,6 +864,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
       if (budgetCustomStart != null) 'budget_custom_start': budgetCustomStart,
       if (budgetCustomEnd != null) 'budget_custom_end': budgetCustomEnd,
       if (budgetAutoRepeat != null) 'budget_auto_repeat': budgetAutoRepeat,
+      if (trackingStartDate != null) 'tracking_start_date': trackingStartDate,
     });
   }
 
@@ -831,6 +884,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     Value<DateTime?>? budgetCustomStart,
     Value<DateTime?>? budgetCustomEnd,
     Value<bool>? budgetAutoRepeat,
+    Value<DateTime?>? trackingStartDate,
   }) {
     return AppSettingsCompanion(
       id: id ?? this.id,
@@ -850,6 +904,7 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
       budgetCustomStart: budgetCustomStart ?? this.budgetCustomStart,
       budgetCustomEnd: budgetCustomEnd ?? this.budgetCustomEnd,
       budgetAutoRepeat: budgetAutoRepeat ?? this.budgetAutoRepeat,
+      trackingStartDate: trackingStartDate ?? this.trackingStartDate,
     );
   }
 
@@ -907,6 +962,9 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
     if (budgetAutoRepeat.present) {
       map['budget_auto_repeat'] = Variable<bool>(budgetAutoRepeat.value);
     }
+    if (trackingStartDate.present) {
+      map['tracking_start_date'] = Variable<DateTime>(trackingStartDate.value);
+    }
     return map;
   }
 
@@ -927,7 +985,8 @@ class AppSettingsCompanion extends UpdateCompanion<AppSetting> {
           ..write('budgetPeriodMode: $budgetPeriodMode, ')
           ..write('budgetCustomStart: $budgetCustomStart, ')
           ..write('budgetCustomEnd: $budgetCustomEnd, ')
-          ..write('budgetAutoRepeat: $budgetAutoRepeat')
+          ..write('budgetAutoRepeat: $budgetAutoRepeat, ')
+          ..write('trackingStartDate: $trackingStartDate')
           ..write(')'))
         .toString();
   }
@@ -4460,6 +4519,7 @@ typedef $$AppSettingsTableCreateCompanionBuilder =
       Value<DateTime?> budgetCustomStart,
       Value<DateTime?> budgetCustomEnd,
       Value<bool> budgetAutoRepeat,
+      Value<DateTime?> trackingStartDate,
     });
 typedef $$AppSettingsTableUpdateCompanionBuilder =
     AppSettingsCompanion Function({
@@ -4478,6 +4538,7 @@ typedef $$AppSettingsTableUpdateCompanionBuilder =
       Value<DateTime?> budgetCustomStart,
       Value<DateTime?> budgetCustomEnd,
       Value<bool> budgetAutoRepeat,
+      Value<DateTime?> trackingStartDate,
     });
 
 class $$AppSettingsTableFilterComposer
@@ -4561,6 +4622,11 @@ class $$AppSettingsTableFilterComposer
 
   ColumnFilters<bool> get budgetAutoRepeat => $composableBuilder(
     column: $table.budgetAutoRepeat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get trackingStartDate => $composableBuilder(
+    column: $table.trackingStartDate,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -4648,6 +4714,11 @@ class $$AppSettingsTableOrderingComposer
     column: $table.budgetAutoRepeat,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<DateTime> get trackingStartDate => $composableBuilder(
+    column: $table.trackingStartDate,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsTableAnnotationComposer
@@ -4731,6 +4802,11 @@ class $$AppSettingsTableAnnotationComposer
     column: $table.budgetAutoRepeat,
     builder: (column) => column,
   );
+
+  GeneratedColumn<DateTime> get trackingStartDate => $composableBuilder(
+    column: $table.trackingStartDate,
+    builder: (column) => column,
+  );
 }
 
 class $$AppSettingsTableTableManager
@@ -4779,6 +4855,7 @@ class $$AppSettingsTableTableManager
                 Value<DateTime?> budgetCustomStart = const Value.absent(),
                 Value<DateTime?> budgetCustomEnd = const Value.absent(),
                 Value<bool> budgetAutoRepeat = const Value.absent(),
+                Value<DateTime?> trackingStartDate = const Value.absent(),
               }) => AppSettingsCompanion(
                 id: id,
                 currencySymbol: currencySymbol,
@@ -4795,6 +4872,7 @@ class $$AppSettingsTableTableManager
                 budgetCustomStart: budgetCustomStart,
                 budgetCustomEnd: budgetCustomEnd,
                 budgetAutoRepeat: budgetAutoRepeat,
+                trackingStartDate: trackingStartDate,
               ),
           createCompanionCallback:
               ({
@@ -4813,6 +4891,7 @@ class $$AppSettingsTableTableManager
                 Value<DateTime?> budgetCustomStart = const Value.absent(),
                 Value<DateTime?> budgetCustomEnd = const Value.absent(),
                 Value<bool> budgetAutoRepeat = const Value.absent(),
+                Value<DateTime?> trackingStartDate = const Value.absent(),
               }) => AppSettingsCompanion.insert(
                 id: id,
                 currencySymbol: currencySymbol,
@@ -4829,6 +4908,7 @@ class $$AppSettingsTableTableManager
                 budgetCustomStart: budgetCustomStart,
                 budgetCustomEnd: budgetCustomEnd,
                 budgetAutoRepeat: budgetAutoRepeat,
+                trackingStartDate: trackingStartDate,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

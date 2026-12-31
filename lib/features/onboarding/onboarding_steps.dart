@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../core/currency/currency_presets.dart';
 import '../../core/theme/openkoin_theme.dart';
+import '../../domain/budget_period.dart';
 import '../../shared/widgets/glass_widgets.dart';
 import '../../shared/widgets/openkoin_logo.dart';
 
@@ -307,20 +308,59 @@ class OnboardingCurrencyStep extends StatelessWidget {
   }
 }
 
-/// Step 3: Monthly budget target and focused light theme summary.
+/// Step 2: Flexible spending limit setup (Daily / Weekly / Monthly) or Skip.
 class OnboardingTargetStep extends StatelessWidget {
   const OnboardingTargetStep({
     super.key,
     required this.symbol,
+    required this.mode,
     required this.targetController,
+    required this.onModeChanged,
+    required this.onSkipLimit,
   });
 
   final String symbol;
+  final BudgetPeriodMode mode;
   final TextEditingController targetController;
+  final ValueChanged<BudgetPeriodMode> onModeChanged;
+  final VoidCallback? onSkipLimit;
 
   @override
   Widget build(BuildContext context) {
     final t = context.koinTheme;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final range = resolveBudgetRange(
+      BudgetPeriodConfig(mode: mode),
+      now: now,
+      trackingStartDate: today,
+    );
+    final daysRemaining = range.totalDays;
+
+    final List<int> presets;
+    final String inputLabel;
+    final String helperText;
+    switch (mode) {
+      case BudgetPeriodMode.daily:
+        presets = const [200, 500, 1000];
+        inputLabel = 'Limit per day';
+        helperText = 'Tracks your spend day by day starting today.';
+      case BudgetPeriodMode.weekly:
+        presets = const [1500, 3000, 5000];
+        inputLabel = 'Limit for this week';
+        helperText =
+            'Counts the $daysRemaining ${daysRemaining == 1 ? 'day' : 'days'} left this week. Full week starts Monday.';
+      case BudgetPeriodMode.monthly:
+      case BudgetPeriodMode.custom:
+        presets = const [5000, 10000, 20000];
+        inputLabel = daysRemaining < 28
+            ? 'Left from today (${range.label})'
+            : 'Limit this month';
+        helperText = daysRemaining < 28
+            ? 'Counts only the $daysRemaining ${daysRemaining == 1 ? 'day' : 'days'} left this month. Full month starts on the 1st.'
+            : 'Change anytime inside Settings.';
+    }
+
     return Column(
       key: const ValueKey('step-target'),
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -336,7 +376,7 @@ class OnboardingTargetStep extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Monthly Target & Theme',
+                'Start From Today',
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w900,
@@ -345,13 +385,54 @@ class OnboardingTargetStep extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'Your total monthly money. Change anytime in Preferences.',
+                'Pick what feels easiest — no past days are counted.',
                 style: TextStyle(
                   fontSize: 13,
                   color: t.onHero.withValues(alpha: 0.78),
                 ),
               ),
               const SizedBox(height: 16),
+              Row(
+                children: const [
+                  BudgetPeriodMode.daily,
+                  BudgetPeriodMode.weekly,
+                  BudgetPeriodMode.monthly,
+                ].map((m) {
+                  final selected = mode == m;
+                  return Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        right: m == BudgetPeriodMode.monthly ? 0 : 6,
+                      ),
+                      child: GestureDetector(
+                        key: Key('onboarding_mode_${m.name}'),
+                        onTap: () => onModeChanged(m),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 160),
+                          padding: const EdgeInsets.symmetric(vertical: 11),
+                          decoration: BoxDecoration(
+                            color: selected
+                                ? t.inkStrong
+                                : Colors.white.withValues(alpha: 0.65),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Center(
+                            child: Text(
+                              m.label,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                                color: selected ? t.onInk : t.onHero,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 14),
               TextField(
                 key: const Key('monthly_target_input'),
                 controller: targetController,
@@ -362,7 +443,8 @@ class OnboardingTargetStep extends StatelessWidget {
                   fontWeight: FontWeight.w900,
                 ),
                 decoration: InputDecoration(
-                  labelText: 'Monthly Money Target',
+                  labelText: inputLabel,
+                  hintText: '0 (optional)',
                   prefixText: '$symbol ',
                   filled: true,
                   fillColor: Colors.white.withValues(alpha: 0.92),
@@ -371,10 +453,63 @@ class OnboardingTargetStep extends StatelessWidget {
                   ),
                 ),
               ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: presets.map((val) {
+                  return GestureDetector(
+                    onTap: () => targetController.text = '$val',
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 13,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        '$symbol$val',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800,
+                          color: t.onHero,
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                helperText,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: t.onHero.withValues(alpha: 0.78),
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 12),
+        Center(
+          child: TextButton(
+            key: const Key('onboarding_skip_limit_button'),
+            onPressed: onSkipLimit,
+            child: Text(
+              'Skip limit for now — just track spending',
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+                color: t.textPrimary,
+                decoration: TextDecoration.underline,
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 6),
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(

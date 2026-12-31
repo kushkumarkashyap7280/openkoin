@@ -56,9 +56,13 @@ final budgetPeriodProvider =
   BudgetPeriodNotifier.new,
 );
 
-/// Active resolved date window derived from [budgetPeriodProvider].
+/// Active resolved date window derived from [budgetPeriodProvider] and
+/// the user's [trackingStartDate] (clamps first partial month/week cleanly).
 final activeBudgetRangeProvider = Provider<ActiveBudgetRange>((ref) {
-  return resolveBudgetRange(ref.watch(budgetPeriodProvider));
+  final period = ref.watch(budgetPeriodProvider);
+  final startDate =
+      ref.watch(settingsStreamProvider).valueOrNull?.trackingStartDate;
+  return resolveBudgetRange(period, trackingStartDate: startDate);
 });
 
 /// Singleton Drift database provider. Override with `AppDatabase(NativeDatabase.memory())` in tests.

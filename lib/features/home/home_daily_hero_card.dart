@@ -16,6 +16,7 @@ class HomeDailyHeroCard extends StatelessWidget {
     required this.symbol,
     required this.onAddIncome,
     required this.onAddExpense,
+    this.hasTarget = true,
     this.onTapDetails,
   });
 
@@ -27,6 +28,7 @@ class HomeDailyHeroCard extends StatelessWidget {
   final String periodLabel;
   final int daysLeft;
   final String symbol;
+  final bool hasTarget;
   final VoidCallback onAddIncome;
   final VoidCallback onAddExpense;
   final VoidCallback? onTapDetails;
@@ -86,56 +88,65 @@ class HomeDailyHeroCard extends StatelessWidget {
                                   vertical: 7,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: spendableLeft < 0
+                                  color: (hasTarget && spendableLeft < 0)
                                       ? t.negative
                                       : t.inkStrong,
                                   borderRadius: BorderRadius.circular(999),
                                 ),
                                 child: Text(
-                                  spendableLeft >= 0
-                                      ? '$periodLabel: ${formatMoney(spendableLeft, symbol)} left • ${daysLeft}d'
-                                      : '$periodLabel: ${formatMoney(spendableLeft.abs(), symbol)} over • ${daysLeft}d',
+                                  !hasTarget
+                                      ? 'No limit set • Tap to set'
+                                      : spendableLeft >= 0
+                                          ? '$periodLabel: ${formatMoney(spendableLeft, symbol)} left • ${daysLeft}d'
+                                          : '$periodLabel: ${formatMoney(spendableLeft.abs(), symbol)} over • ${daysLeft}d',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w700,
-                                    color: spendableLeft < 0
+                                    color: (hasTarget && spendableLeft < 0)
                                         ? Colors.white
                                         : t.onInk,
                                   ),
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 10),
-                            SizedBox(
-                              width: 52,
-                              height: 52,
-                              child: CustomPaint(
-                                painter: _MiniRingPainter(
-                                  ratio: todayRatio,
-                                  color: dailyLeft < 0 ? t.negative : t.onHero,
-                                  track: t.onHero.withValues(alpha: 0.22),
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    '${(todayRatio * 100).round()}%',
-                                    style: TextStyle(
-                                      fontSize: 11.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: t.onHero,
+                            if (hasTarget) ...[
+                              const SizedBox(width: 10),
+                              SizedBox(
+                                width: 52,
+                                height: 52,
+                                child: CustomPaint(
+                                  painter: _MiniRingPainter(
+                                    ratio: todayRatio,
+                                    color:
+                                        dailyLeft < 0 ? t.negative : t.onHero,
+                                    track: t.onHero.withValues(alpha: 0.22),
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      '${(todayRatio * 100).round()}%',
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w800,
+                                        color: t.onHero,
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
+                            ],
                           ],
                         ),
                         const SizedBox(height: 12),
                         Row(
                           children: [
                             Text(
-                              dailyLeft >= 0 ? 'Left Today' : 'Over Today',
+                              !hasTarget
+                                  ? 'Spent Today'
+                                  : dailyLeft >= 0
+                                      ? 'Left Today'
+                                      : 'Over Today',
                               style: TextStyle(
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w700,
@@ -157,12 +168,17 @@ class HomeDailyHeroCard extends StatelessWidget {
                           fit: BoxFit.scaleDown,
                           alignment: Alignment.centerLeft,
                           child: Text(
-                            formatMoney(dailyLeft.abs(), symbol),
+                            formatMoney(
+                              hasTarget ? dailyLeft.abs() : todaySpent,
+                              symbol,
+                            ),
                             style: TextStyle(
                               fontSize: 38,
                               fontWeight: FontWeight.w900,
                               letterSpacing: -1.1,
-                              color: dailyLeft < 0 ? t.negative : t.onHero,
+                              color: (hasTarget && dailyLeft < 0)
+                                  ? t.negative
+                                  : t.onHero,
                             ),
                           ),
                         ),

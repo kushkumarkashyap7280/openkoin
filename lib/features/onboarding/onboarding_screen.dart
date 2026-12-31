@@ -5,6 +5,7 @@ import '../../core/currency/currency_presets.dart';
 import '../../core/theme/openkoin_theme.dart';
 import '../../core/theme/theme_controller.dart';
 import '../../data/providers/database_providers.dart';
+import '../../domain/budget_period.dart';
 import 'onboarding_steps.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -16,9 +17,10 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   int _step = 0;
+  BudgetPeriodMode _selectedMode = BudgetPeriodMode.monthly;
   final _symbolController = TextEditingController(text: '₹');
   final _codeController = TextEditingController(text: 'INR');
-  final _targetController = TextEditingController(text: '25000');
+  final _targetController = TextEditingController();
   bool _saving = false;
 
   @override
@@ -36,10 +38,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     });
   }
 
-  Future<void> _finish() async {
+  Future<void> _finish({bool skipLimit = false}) async {
     final symbol = _symbolController.text.trim();
     final code = _codeController.text.trim().toUpperCase();
-    final target = double.tryParse(_targetController.text.trim()) ?? 25000;
+    final parsed = double.tryParse(_targetController.text.trim()) ?? 0;
+    final target = (!skipLimit && parsed > 0) ? parsed : 0.0;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
 
     setState(() => _saving = true);
     try {
@@ -48,8 +53,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       await db.completeOnboarding(
         currencySymbol: symbol.isEmpty ? '₹' : symbol,
         currencyCode: code.isEmpty ? 'CUSTOM' : code,
-        monthlyTarget: target > 0 ? target : 25000,
+        monthlyTarget: target,
         themePalette: palette.name,
+        trackingStartDate: today,
+        budgetPeriodMode: _selectedMode.name,
       );
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -123,7 +130,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                             )
                           : OnboardingTargetStep(
                               symbol: symbol,
+                              mode: _selectedMode,
                               targetController: _targetController,
+                              onModeChanged: (mode) => setState(() {
+                                _selectedMode = mode;
+                                _targetController.clear();
+                              }),
+                              onSkipLimit: _saving
+                                  ? null
+                                  : () => _finish(skipLimit: true),
                             ),
                     ),
                   ),

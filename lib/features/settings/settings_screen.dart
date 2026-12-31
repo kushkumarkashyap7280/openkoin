@@ -46,11 +46,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
   Future<void> _saveTarget() async {
     final value = double.tryParse(_targetController.text.trim());
-    if (value == null || value <= 0) return;
+    if (value == null || value < 0) return;
     await ref.read(appDatabaseProvider).updateMonthlyTarget(value);
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Budget target saved')),
+        SnackBar(
+          content: Text(
+            value == 0
+                ? 'Limit cleared — tracking only mode'
+                : 'Budget target saved',
+          ),
+        ),
       );
     }
   }

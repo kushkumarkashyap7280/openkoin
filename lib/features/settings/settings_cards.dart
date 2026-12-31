@@ -54,7 +54,7 @@ class BudgetPeriodSettingsCard extends StatelessWidget {
               return Expanded(
                 child: Padding(
                   padding: EdgeInsets.only(
-                    right: m == BudgetPeriodMode.custom ? 0 : 6,
+                    right: m == BudgetPeriodMode.custom ? 0 : 5,
                   ),
                   child: GestureDetector(
                     onTap: () => onSelectMode(m),
@@ -70,8 +70,10 @@ class BudgetPeriodSettingsCard extends StatelessWidget {
                       child: Center(
                         child: Text(
                           m.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: 12.5,
+                            fontSize: 11.5,
                             fontWeight: FontWeight.w700,
                             color: selected ? t.onInk : t.onHero,
                           ),

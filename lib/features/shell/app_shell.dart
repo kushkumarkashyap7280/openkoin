@@ -123,6 +123,7 @@ class _AppShellState extends ConsumerState<AppShell> {
         bills: bills,
         allTransactions: allTx,
         now: DateTime.now(),
+        trackingStartDate: settings.trackingStartDate,
       );
       HomeWidgetSync.sync(payload);
     }

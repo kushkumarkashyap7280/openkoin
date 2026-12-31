@@ -97,4 +97,23 @@ void main() {
     expect(snapshot.dailyLimit, 0);
     expect(snapshot.todayRatio, 0);
   });
+
+  test('returns hasTarget false and neutral dailyLeft when target is skipped', () {
+    final snapshot = computeDailyHomeSnapshot(
+      target: 0,
+      totalDays: 1,
+      remainingTarget: 0,
+      bills: const [],
+      periodTransactions: [
+        _tx(id: 1, amount: 250, type: 'expense', date: DateTime(2026, 12, 31)),
+      ],
+      now: DateTime(2026, 12, 31),
+    );
+
+    expect(snapshot.hasTarget, isFalse);
+    expect(snapshot.dailyLimit, 0);
+    expect(snapshot.dailyLeft, 0);
+    expect(snapshot.todaySpent, 250);
+    expect(snapshot.todayRatio, 0);
+  });
 }
